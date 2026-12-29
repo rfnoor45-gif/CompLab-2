@@ -1,0 +1,20 @@
+{
+  "appId": "com.complab.app",
+  "appName": "CompLab",
+  "webDir": "www",
+  "backgroundColor": "#1B1716",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 4000,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 220
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}
