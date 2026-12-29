@@ -1,0 +1,111 @@
+/* the bench: landing colours, hexagon, white discs and accent pill around a full-screen model */
+.h-stage{overflow:hidden;overflow:clip}
+.bn{position:absolute;inset:0;overflow:hidden;overflow:clip;isolation:isolate;--pan:rgba(17,14,14,.78)}
+.bnC{position:absolute;inset:0;z-index:0}.bnC canvas{display:block;width:100%;height:100%;touch-action:none;outline:0;opacity:0}.seen .bnC canvas{opacity:1;transition:opacity .2s linear}.bnC .gst,.seen .bnC .gst{position:absolute;inset:0;pointer-events:none;opacity:1;transition:none}.bnC canvas.grab{cursor:grabbing!important}
+/* top: the device's name between the subject and the way back */
+.bnT{position:relative;z-index:2;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:16px;padding:clamp(10px,1.8vh,18px) clamp(14px,2vw,32px) 0;pointer-events:none}
+.bnP{pointer-events:auto}.bnT .bk1{justify-self:end}.pick .bnT{z-index:7}
+/* choosing the subject: one clear button, and its list opens under it */
+.bnP{position:relative;justify-self:start;z-index:6}
+.bnPb{--u:.82px;display:flex;align-items:center;gap:11px;min-height:54px;padding:0 4px 0 16px;border-radius:27px;background:var(--pan);text-align:right;transition:background-color .2s}.bnPb .hex{flex:none;display:grid;place-items:center;width:42px;height:48px;margin:0}.bnPb .hex .i{width:50%;height:50%}
+.bnPb span{display:grid}.bnPb b{font-size:15.5px;font-weight:700;line-height:1.5}.bnPb small{font-size:13px;font-weight:500;line-height:1.5;color:var(--acc)}.bnPb>.i{width:18px;height:18px;transition:transform .35s var(--soft)}.bnPb[aria-expanded=true]>.i{transform:rotate(180deg)}
+.bnS{position:absolute;top:calc(100% + 8px);right:0;min-width:max(100%,276px);padding:8px;border-radius:22px;background:#171313;box-shadow:0 18px 44px rgba(0,0,0,.45);animation:drop .32s var(--soft)}.bnS[hidden]{display:none}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+.bnS a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border-radius:15px;font-size:17px;font-weight:600;line-height:1.5}.bnS i{flex:none;width:12px;height:12px;border-radius:50%;border:2.4px solid rgba(255,255,255,.62)}
+.bnS a[aria-current]{background:var(--acc);color:var(--accInk)!important;font-weight:700}.bnS a[aria-current] i{background:var(--accInk);border-color:var(--accInk)}
+@media (hover:hover){.bnPb:hover{background:rgba(17,14,14,.95)}.bnS a:not([aria-current]):hover{background:rgba(255,255,255,.12)}}
+.bnH{font-size:clamp(23px,2.35vw,36px)!important;font-weight:800!important;line-height:1.35!important;text-align:center;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.35);animation:rise .45s var(--soft)}
+.bnTip{position:absolute;z-index:9;top:0;left:0;max-width:260px;padding:5px 13px;border-radius:14px;background:#fff;color:var(--keyInk);font-size:14.5px;font-weight:600;line-height:1.6;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bnTip[hidden],.bnI[hidden],.bnLoad[hidden]{display:none}
+.bn [data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* parts list */
+/* under the subject, down to the rail; the model keeps the rest */
+.bnL{position:absolute;z-index:2;right:clamp(14px,2vw,32px);top:clamp(80px,10.5vh,96px);bottom:120px;width:252px;display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
+.bnL>*{pointer-events:auto}
+.bnLs{flex:0 1 auto;min-height:0;overflow:auto;padding:8px;border-radius:20px;background:var(--pan);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;transition:opacity .25s linear,translate .5s var(--soft)}
+.pr{display:flex;align-items:center;gap:6px;border-radius:12px;padding-left:5px}
+.pn1{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 10px 5px 0;text-align:right;font-size:15px;font-weight:500;line-height:1.45}
+.pn1 i{flex:none;width:11px;height:11px;border-radius:50%;border:2.4px solid rgba(255,255,255,.62);transition:background-color .2s,border-color .2s}.pr.out i{background:var(--acc);border-color:var(--acc)}
+.pt1{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;opacity:.72;transition:opacity .2s,background-color .2s}.pt1 .i{width:18px;height:18px}.pr.out .pt1{opacity:1}
+.pr[aria-selected=true]{background:var(--acc);color:var(--accInk)}.pr[aria-selected=true] .pn1{font-weight:700}.pr[aria-selected=true] i{border-color:var(--accInk)}.pr.out[aria-selected=true] i{background:var(--accInk)}.pr[aria-selected=true] .pt1{opacity:1}
+@media (hover:hover){.pr:not([aria-selected=true]):hover{background:rgba(255,255,255,.12)}.pt1:hover{background:#fff;color:var(--keyInk);opacity:1}}
+/* the chosen part: its name, and a small list of headings that open one at a time. No box, no scrolling; a touch between them goes through to the model.
+   The room dims a little behind the model, so the words are clear on every subject's colours */
+.bn::before{content:'';position:absolute;inset:0;z-index:-1;background:#0d0a0a;opacity:0;transition:opacity .35s linear;pointer-events:none}.has::before{opacity:.5}
+.bnI{--hd:color-mix(in srgb,var(--acc) 72%,#fff);position:absolute;z-index:3;left:clamp(18px,2.6vw,44px);top:clamp(104px,17vh,170px);width:clamp(260px,22vw,330px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.5);animation:rise .32s var(--soft);pointer-events:none}.bnI a,.bnI button{pointer-events:auto;text-shadow:inherit}.bnI a .i,.bnI button .i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.bnIh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.bnI h2{min-width:0;font-size:23px;font-weight:800!important;line-height:1.38!important;text-wrap:balance}.bnI h2 small{display:block;margin-top:1px;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--hd);text-align:right}
+.bnTl{flex:none;display:flex;margin:-5px 0 0 -9px}.rnd{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background-color .2s,transform .2s var(--soft)}.rnd .i{width:22px;height:22px}.rnd:active{transform:scale(.9)}
+.bnM{margin-top:8px;border-bottom:1px solid rgba(255,255,255,.24)}.bnQ{border-top:1px solid rgba(255,255,255,.24)}
+.bnQh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;font-size:16px;font-weight:700;text-align:right}.bnQh .i{flex:none;width:15px;height:15px;transition:transform .3s var(--soft)}.bnQh[aria-expanded=true]{color:var(--hd)}.bnQh[aria-expanded=true] .i{transform:rotate(180deg)}
+.bnQb{padding:0 0 12px;animation:rd .24s var(--soft)}.bnQb[hidden]{display:none}@keyframes rd{from{opacity:0;transform:translateY(-6px)}}
+/* the device's own explanation: its button beside the title, and what only this list has */
+.bnHt{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}.bnX{flex:none;background:var(--pan);pointer-events:auto}.bnX .i{width:25px;height:25px}.bnX[aria-expanded=true]{background:var(--acc);color:var(--accInk)}
+.bnQb p+p{margin-top:5px}.no{display:flex;align-items:flex-start;gap:9px}.no .i{flex:none;width:21px;height:21px;margin-top:4px;color:var(--hd)}.bnM~.no,.bnIh+.no{margin-top:10px}
+.many{align-items:flex-start;padding-top:7px}.many b{font-size:16px;font-weight:700;line-height:1.55}.pgs{display:flex;flex-wrap:wrap;column-gap:16px}.pgs a{display:flex;align-items:center;min-height:40px;font-size:14.5px;font-weight:600;color:var(--hd)}.pgs u{text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px}
+.cmp{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.cmp button{min-height:42px;padding:4px 15px;border:1.5px solid rgba(255,255,255,.42);border-radius:21px;font-size:15px;font-weight:600;line-height:1.4;text-align:center;transition:background-color .2s,color .2s}.cmp button:active{background:var(--acc);color:var(--accInk);text-shadow:none}
+.scr .bnQb{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:24px!important}.all.tight h2 small{display:none}.all .src{margin-top:5px}
+.bnI p{font-size:16.5px;line-height:1.72;font-weight:500;text-wrap:pretty}
+.src{display:flex;align-items:center;gap:10px;min-height:46px}.src>.i{flex:none;width:23px;height:23px;color:var(--hd)}.src>span{display:grid;min-width:0}.src u{font-size:16px;font-weight:700;line-height:1.55;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px}.src i{font-size:14.5px;font-weight:600;line-height:1.55;color:var(--hd)}
+.gh{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15.5px;font-weight:700;color:var(--hd)!important}.gh .i{width:17px;height:17px}
+@media (hover:hover){.cmp button:hover{background:#fff;color:var(--keyInk);border-color:#fff;text-shadow:none}.pgs a:hover u{text-decoration-color:currentColor}.rnd:hover{background:#fff;color:var(--keyInk)}.src:hover u{text-decoration-color:currentColor}.gh:hover{color:#fff!important}.bnQh:hover{color:var(--hd)}}
+.bnI.tight h2{font-size:19px}.bnI.tight p{font-size:15px;line-height:1.58}.bnI.tight .bnQb{padding-bottom:6px}
+/* on a wide screen the list beside the model already has a button for every part */
+@media (min-width:901px) and (min-height:521px) and (min-aspect-ratio:1001/1000){.rnd[data-p=part]{display:none}}
+/* controls */
+.bnB::before{content:'';position:absolute;z-index:-1;inset:-46px 0 0;background:linear-gradient(0deg,rgba(10,9,9,.72),rgba(10,9,9,.5) 45%,transparent)}
+.bnT::before{content:'';position:absolute;z-index:-1;inset:0 0 -40px;background:linear-gradient(180deg,rgba(10,9,9,.42),transparent)}
+.bnB{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:0 12px 9px;pointer-events:none}.bnB>*{pointer-events:auto}
+/* one button: it takes the device apart, and then the same button puts it back. The picture and the word change with what it will do next */
+.bnA{position:absolute;z-index:3;left:50%;translate:-50% 0;bottom:150px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:27px;background:var(--pan);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.32);transition:bottom .4s var(--soft)}
+.bnA button{display:flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px 0 17px;border-radius:22px;background:var(--acc);color:var(--accInk);font-size:16.5px;font-weight:700;transition:background-color .2s,color .2s,opacity .2s,transform .2s var(--soft)}.bnA b{min-width:50px;text-align:center}
+.bnA span,.bnA span>i{display:grid;place-items:center}.bnA span>i{grid-area:1/1;transition:opacity .2s linear,transform .34s var(--soft)}.bnA .i{width:23px;height:23px}.bnA:not(.apart) [data-a=all] i+i,.bnA.apart [data-a=all] i:first-child{opacity:0;transform:scale(.35) rotate(-70deg)}
+.bnA .bnO{width:44px;padding:0;background:rgba(255,255,255,.14);color:#fff;animation:pop .3s var(--soft)}.bnA .bnO[hidden]{display:none}.bnA .bnO[aria-pressed=true]{background:#fff;color:var(--keyInk)}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.bnA .bnO span>i{opacity:1;transform:none}.bnA .bnO[aria-pressed=false] i+i,.bnA .bnO[aria-pressed=true] i:first-child{opacity:0;transform:scale(.35)}
+.bnA button[aria-disabled=true]{opacity:.45;cursor:default}.bnA button:not([aria-disabled=true]):active{transform:scale(.95)}
+@media (hover:hover){.bnA button:not([aria-disabled=true]):hover{background:#fff;color:var(--keyInk)}}
+.bnN{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:1320px;min-width:0}.bnN .dsc{flex:none;width:38px;height:38px;margin-bottom:14px;transition:opacity .25s}.bnN .dsc:disabled{opacity:.28;cursor:default;pointer-events:none}
+.bnN.fits .dsc{visibility:hidden}.bnD{display:flex;gap:4px;min-width:0;animation:rise .5s var(--soft);overflow-x:auto;overflow-y:hidden;padding:9px 26px 1px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}.bnD::-webkit-scrollbar{display:none}
+.bnD a{flex:none;display:grid;justify-items:center;gap:3px;min-width:80px;padding:0 6px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--sub)!important;white-space:nowrap}
+.bnD .disc{width:56px;height:56px;border-radius:50%;background:var(--disc);border:3.5px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.28);display:grid;place-items:center;overflow:hidden;transition:transform .45s cubic-bezier(.34,1.56,.64,1),border-color .3s}.bnD img{width:88%;height:88%;object-fit:contain}.bnD .tb{width:92%;height:92%;background-repeat:no-repeat}
+.bnD a:hover .disc{transform:scale(1.06)}.bnD a[aria-current]{color:#fff!important;font-weight:700}.bnD a[aria-current] .disc{border-color:var(--acc);background:#fff;transform:translateY(-5px)}
+.bnLoad{position:absolute;z-index:1;left:50%;top:44%;translate:-50% -50%;display:grid;justify-items:center;gap:16px;font-size:18px;font-weight:600;text-align:center;width:min(340px,84vw);line-height:1.8}
+/* a thin ring, and only when there really is something to wait for */
+.bnLoad>i{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--acc);opacity:0;animation:spin .85s linear infinite,ring .25s linear 1.4s forwards}@keyframes ring{to{opacity:1}}.bnLoad.bad>i{display:none}
+
+/* a narrow or a low window: smaller subject button and rail, the parts list opens over the model */
+@media (max-width:900px),(max-aspect-ratio:1/1),(max-height:520px){
+  .bnT{gap:12px;padding:10px 12px 0}.bnPb{min-height:48px;gap:8px;padding-left:13px}.bnPb .hex{width:37px;height:42px}.bnPb b{font-size:15px}.bnPb small{font-size:12.5px}.bnT .bk1{min-height:46px;padding:0 11px 0 16px;font-size:15.5px}
+  .bnH{font-size:clamp(17px,2.5vw,22px)!important}.bnLs{background:rgba(17,14,14,.95)}
+  .bnN .dsc{display:none}.bnD{padding:7px 18px 0}.bnD a{min-width:70px;padding:0 5px;font-size:12px}.bnD .disc{width:50px;height:50px;border-width:3px}.bnB{gap:0;padding:0 0 max(6px,env(safe-area-inset-bottom))}.bnL{display:none}
+}
+/* upright screens: title and list button share one line, the card is a sheet below the model */
+@media (max-aspect-ratio:1/1){
+  .bnT{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}.bnHt{grid-row:2;grid-column:1/-1;gap:6px}.bnH{display:grid;place-items:center;min-height:44px;padding-inline:8px;font-size:clamp(19px,5.3vw,26px)!important;line-height:1.3!important}
+  /* the headings stand side by side in one line; the open one's text comes under them */
+  .bnI{top:auto;bottom:0;left:0;right:0;width:auto;padding:0 18px max(10px,env(safe-area-inset-bottom))}.bnI h2{font-size:21px}.bnI h2 small{font-size:13px}
+  .bnM{display:flex;flex-wrap:wrap;column-gap:14px;margin-top:4px;border-bottom:0}.bnQ{display:contents}.bnQh{flex:1 1 0;width:auto;border-top:1px solid rgba(255,255,255,.3);transition:border-color .2s}.bnQh[aria-expanded=true]{border-top-color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}.bnQb{order:2;flex:1 0 100%;padding:2px 0 6px}
+  .bnI .gh{margin:-2px 0 -4px}
+  /* four headings share the line, so the open one is known by its bar and colour alone */
+  .all .bnM{column-gap:10px}.all .bnQh{flex:1 1 auto;justify-content:center;font-size:15.5px;text-align:center;white-space:nowrap}.all .bnQh .i{display:none}
+  .has .bnB{opacity:0;pointer-events:none}.has .bnB>*{pointer-events:none}
+}
+@media (max-aspect-ratio:1/1) and (min-width:600px){.bnI{left:50%;right:auto;translate:-50% 0;width:min(660px,100%)}.bnI p{font-size:18px}.bnI h2{font-size:26px}.bnH{font-size:28px!important}}
+/* a phone on its side: the card stands beside the model at full height */
+@media (min-aspect-ratio:1001/1000) and (max-height:520px){
+  .bnT{padding-top:8px}.bnI{top:62px;left:16px;width:clamp(230px,34vw,320px)}.bnI h2{font-size:19px}.bnI p{font-size:15.5px;line-height:1.6}.bnM{margin-top:2px}.bnQh{min-height:40px}
+  .bnI.tight h2{font-size:17px}.bnI.tight h2 small{display:none}.bnI.tight p{font-size:14.5px;line-height:1.5}
+  .bnD span:last-child{display:none}.bnD a{min-width:58px}.bnD .disc{width:44px;height:44px}.bnD a[aria-current] .disc{transform:translateY(-2px)}
+  .has .bnB{opacity:0;pointer-events:none}.has .bnB>*{pointer-events:none}
+}
+@media (max-width:370px){.all .bnM{column-gap:6px}.all .bnQh{gap:0;font-size:13.5px;letter-spacing:-.01em}.bnTl .rnd{width:38px}.bnI h2{font-size:19px}}
+@media (max-height:520px){.bnTl .rnd{width:38px}}
+.tight .cmp{gap:6px}.tight .cmp button{min-height:37px;padding:3px 13px;font-size:14px}
+/* a low screen: the device's explanation keeps its room for reading. Its four headings and the way out share one line; the title above already names the device */
+@media (max-height:640px){
+  .all .bnIh{position:absolute;z-index:1;left:9px;top:0;margin:0}.all .bnIh h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.all .bnTl{margin:0}.all .bnTl .rnd{width:38px}
+  .all .bnM{display:flex;flex-wrap:wrap;column-gap:6px;margin-top:0;padding-left:32px;border-bottom:0}.all .bnQ{display:contents}.all .bnQh{flex:1 1 auto;width:auto;justify-content:center;gap:0;min-height:42px;padding:0;border-top:1px solid rgba(255,255,255,.3);font-size:13.5px;letter-spacing:-.01em;text-align:center;white-space:nowrap}.all .bnQh .i{display:none}
+  .all .bnQh[aria-expanded=true]{border-top-color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}.all .bnQb{order:2;flex:1 0 100%;margin-left:-32px;padding:2px 0 6px}.all .bnIh+.no{padding-left:40px;min-height:42px}
+}
+@media (max-height:640px) and (min-aspect-ratio:1001/1000){.bnI.all{width:clamp(230px,38vw,330px)}.all .bnIh{left:-9px}}
+/* upright, the way out stands above the line, level with the take-apart button */
+@media (max-height:640px) and (max-aspect-ratio:1/1){.all .bnIh{top:-57px;left:10px}.all .bnTl .rnd{width:44px;background:var(--pan)}.all .bnM{padding-left:0}.all .bnQb{margin-left:0}.all .bnIh+.no{padding-left:0}}
+@media (min-height:641px) and (max-height:820px) and (min-aspect-ratio:1001/1000){.bnI.all{top:96px}.all .bnQh{min-height:39px}.all .bnQb{padding-bottom:6px}}
