@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash icon. Geometry mirrors lib/shared/widgets/darb_mark.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="190"
+    android:viewportHeight="190">
+    <group android:translateX="46" android:translateY="46">
+        <path
+            android:pathData="M40,16 L72,50 Q80,60 80,66 Q80,78 66,78 L50,78"
+            android:strokeWidth="16"
+            android:strokeColor="@color/launch_ink" />
+        <path
+            android:pathData="M40,78 L18,78"
+            android:strokeWidth="16"
+            android:strokeColor="#D92B26" />
+    </group>
+</vector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground, kept inside the 66dp safe zone. Geometry mirrors lib/shared/widgets/darb_mark.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="190"
+    android:viewportHeight="190">
+    <group android:translateX="46" android:translateY="46">
+        <path
+            android:pathData="M40,16 L72,50 Q80,60 80,66 Q80,78 66,78 L50,78"
+            android:strokeWidth="16"
+            android:strokeColor="#F2F3F3" />
+        <path
+            android:pathData="M40,78 L18,78"
+            android:strokeWidth="16"
+            android:strokeColor="#D92B26" />
+    </group>
+</vector>

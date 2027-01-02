@@ -1,0 +1,129 @@
+{
+  "@@locale": "en",
+  "appName": "DARB",
+  "loading": "Loading",
+  "navMap": "Map",
+  "navTrip": "Trip",
+  "navReports": "Reports",
+  "navProfile": "Profile",
+  "mainNavigation": "Main navigation",
+  "back": "Back",
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Try again",
+  "saveFailed": "Couldn't save this on your device. It will reset when you close DARB.",
+  "searchOpen": "Where to?",
+  "@searchOpen": {
+    "description": "Search entry on the map. Opens the search screen."
+  },
+  "mapPendingTitle": "Map not connected yet",
+  "mapPendingBody": "Phase 02 adds the live map of Iraq here, drawn from OpenStreetMap data.",
+  "@mapPendingBody": {
+    "description": "Shown on the map workspace until the map engine is integrated."
+  },
+  "homeNoDestination": "No destination yet",
+  "homeDestination": "Destination",
+  "homePlanTrip": "Plan a trip",
+  "homeOpenTrip": "Open trip",
+  "searchTitleDestination": "Destination",
+  "searchTitleOrigin": "Starting point",
+  "searchHint": "Place, street or landmark",
+  "searchClear": "Clear text",
+  "searchUseAsDestination": "Set “{query}” as destination",
+  "@searchUseAsDestination": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUseAsOrigin": "Start from “{query}”",
+  "@searchUseAsOrigin": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPending": "Place search arrives in Phase 03. Until then, DARB keeps the name exactly as you type it and can't locate it.",
+  "searchRecent": "Recent",
+  "searchRecentEmpty": "Names you enter will be listed here.",
+  "searchRemoveRecent": "Remove “{query}” from recent",
+  "@searchRemoveRecent": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTitle": "Trip",
+  "tripFrom": "From",
+  "tripTo": "To",
+  "tripSetOrigin": "Set starting point",
+  "tripSetDestination": "Set destination",
+  "tripSwap": "Swap start and destination",
+  "tripClear": "Clear trip",
+  "tripPendingTitle": "Routes aren't calculated yet",
+  "tripPendingBody": "Phase 04 adds route calculation and turn-by-turn directions for the trip you set here.",
+  "reportsTitle": "Reports",
+  "reportsPendingTitle": "Reporting isn't open yet",
+  "reportsPendingBody": "Phase 07 lets drivers send and confirm reports. There are no reports to show until then.",
+  "reportsPlanned": "What drivers will report",
+  "reportTraffic": "Traffic",
+  "reportTrafficBody": "Slow or standing traffic",
+  "reportAccident": "Accident",
+  "reportAccidentBody": "A collision or a stopped vehicle on the road",
+  "reportHazard": "Hazard",
+  "reportHazardBody": "Potholes, flooding, debris",
+  "reportClosure": "Closure",
+  "reportClosureBody": "A road, bridge or lane you can't pass",
+  "profileTitle": "Profile",
+  "profileAccount": "Account",
+  "profileAccountTitle": "You're using DARB without an account",
+  "profileAccountBody": "Your settings stay on this device. Accounts arrive in Phase 06.",
+  "settingsTheme": "Theme",
+  "settingsSystem": "System",
+  "@settingsSystem": {
+    "description": "Follow the device setting."
+  },
+  "settingsLight": "Light",
+  "settingsDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsData": "Stored on this device",
+  "settingsClearRecent": "Clear recent searches",
+  "settingsRecentCount": "{count, plural, =0{Nothing stored} one{1 name stored} other{{count} names stored}}",
+  "@settingsRecentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearRecentTitle": "Clear recent searches?",
+  "clearRecentBody": "This removes the names saved on this device. You can't undo it.",
+  "clearRecentConfirm": "Clear",
+  "settingsAbout": "About",
+  "aboutVersion": "Version",
+  "aboutEnvironment": "Environment",
+  "aboutLicences": "Open-source licences",
+  "aboutGallery": "Design system",
+  "@aboutGallery": {
+    "description": "Developer-only component gallery."
+  },
+  "startupErrorTitle": "DARB couldn't start",
+  "startupErrorStorage": "Saved settings couldn't be read from this device.",
+  "startupErrorConfiguration": "This build is set up incorrectly. Install a different build.",
+  "startupErrorUnknown": "Something unexpected happened.",
+  "notFoundTitle": "This page doesn't exist",
+  "notFoundBody": "The link may be old or mistyped.",
+  "notFoundAction": "Go to map",
+  "galleryColours": "Colours",
+  "galleryType": "Typography",
+  "galleryActions": "Actions",
+  "galleryInputs": "Inputs",
+  "gallerySurfaces": "Surfaces",
+  "gallerySample": "Every road starts at home",
+  "@gallerySample": {
+    "description": "Type specimen."
+  }
+}

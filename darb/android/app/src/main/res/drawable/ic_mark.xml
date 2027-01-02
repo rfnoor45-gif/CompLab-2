@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch-screen mark. Geometry mirrors lib/shared/widgets/darb_mark.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateX="1" android:translateY="1">
+        <path
+            android:pathData="M40,16 L72,50 Q80,60 80,66 Q80,78 66,78 L50,78"
+            android:strokeWidth="16"
+            android:strokeColor="@color/launch_ink" />
+        <path
+            android:pathData="M40,78 L18,78"
+            android:strokeWidth="16"
+            android:strokeColor="#D92B26" />
+    </group>
+</vector>
