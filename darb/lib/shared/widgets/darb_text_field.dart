@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/darb_colors.dart';
+import '../../app/theme/darb_icons.dart';
 import '../../app/theme/darb_tokens.dart';
 import 'darb_button.dart';
+import 'darb_name.dart';
 
 /// Single-line text input with a clear button while it holds text.
 class DarbTextField extends StatelessWidget {
@@ -33,8 +35,8 @@ class DarbTextField extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
 
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderSide: BorderSide(color: color, width: 1.5),
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderSide: BorderSide(color: color, width: width),
       borderRadius: const BorderRadius.all(Radius.circular(DarbRadius.md)),
     );
 
@@ -49,6 +51,11 @@ class DarbTextField extends StatelessWidget {
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
         style: text.titleMedium,
+        // See DarbName. An empty field shows the hint, in the app's language.
+        textDirection: value.text.isEmpty
+            ? null
+            : DarbName.directionOf(value.text),
+        textAlign: DarbName.startOf(context),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: text.bodyLarge!.copyWith(color: c.inkMuted),
@@ -61,12 +68,12 @@ class DarbTextField extends StatelessWidget {
             horizontal: DarbSpace.lg,
             vertical: DarbSpace.md,
           ),
-          enabledBorder: border(c.outline),
-          focusedBorder: border(c.ink),
+          enabledBorder: border(c.outline, 1),
+          focusedBorder: border(c.ink, 2),
           suffixIcon: value.text.isEmpty
               ? null
               : DarbIconButton(
-                  icon: Icons.close_rounded,
+                  icon: DarbIcons.x,
                   label: clearLabel,
                   onPressed: controller.clear,
                 ),

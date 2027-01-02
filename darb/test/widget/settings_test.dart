@@ -1,9 +1,10 @@
 import 'package:darb/app/router/app_router.dart';
 import 'package:darb/app/theme/darb_colors.dart';
+import 'package:darb/app/theme/darb_icons.dart';
 import 'package:darb/app/theme/darb_tokens.dart';
 import 'package:darb/core/constants/app_info.dart';
 import 'package:darb/core/services/key_value_store.dart';
-import 'package:darb/shared/widgets/darb_list.dart';
+import 'package:darb/shared/widgets/darb_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ void main() {
       ]) {
         await tester.tapText(label);
         expect(tester.theme.brightness, brightness);
-        expect(tester.theme.scaffoldBackgroundColor, colours.background);
+        expect(tester.theme.scaffoldBackgroundColor, colours.page);
         expect(store.values[StorageKeys.themeMode], name);
       }
     });
@@ -55,6 +56,7 @@ void main() {
         lessThan(tester.getCenter(navigationItem('Profile')).dx),
       );
 
+      await tester.tapText('English');
       await tester.tapText('العربية');
       expect(tester.direction, TextDirection.rtl);
       expect(store.values[StorageKeys.language], 'arabic');
@@ -63,6 +65,7 @@ void main() {
         greaterThan(tester.getCenter(navigationItem('حسابي')).dx),
       );
 
+      await tester.tapText('العربية');
       await tester.tapText('English');
       expect(tester.direction, TextDirection.ltr);
     });
@@ -101,7 +104,7 @@ void main() {
   ) async {
     final store = FakeStore({
       ...savedSettings(language: 'english'),
-      StorageKeys.recentSearches: ['Karrada', 'Mansour'],
+      StorageKeys.recentPlaces: ['Karrada', 'Mansour'],
     });
     final app = await tester.pumpDarb(
       dependencies: testDependencies(store: store),
@@ -111,11 +114,11 @@ void main() {
 
     await tester.tapText('Clear recent places');
     await tester.tapText('Cancel');
-    expect(app.recentSearches.items, hasLength(2));
+    expect(app.recentPlaces.items, hasLength(2));
 
     await tester.tapText('Clear recent places');
     await tester.tapText('Clear');
-    expect(app.recentSearches.items, isEmpty);
+    expect(app.recentPlaces.items, isEmpty);
     expect(find.text('Nothing saved'), findsOneWidget);
   });
 
@@ -124,7 +127,7 @@ void main() {
   ) async {
     final store = FakeStore({
       ...savedSettings(language: 'english'),
-      StorageKeys.recentSearches: ['Karrada'],
+      StorageKeys.recentPlaces: ['Karrada'],
     });
     final app = await tester.pumpDarb(
       dependencies: testDependencies(store: store),
@@ -139,7 +142,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(app.trip.destination, 'Mansour');
-    expect(app.recentSearches.items, ['Karrada']);
+    expect(app.recentPlaces.items, ['Karrada']);
 
     // The choice survives a restart.
     expect(testDependencies(store: store).settings.keepsRecent, isFalse);
@@ -163,7 +166,7 @@ void main() {
     await tester.ensureVisible(find.text('Open-source licences'));
     await tester.pumpAndSettle();
     // The chevron, not the label: the whole row has to respond.
-    await tester.tap(find.byIcon(Icons.chevron_right_rounded).last);
+    await tester.tap(find.byIcon(DarbIcons.caretRight).last);
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
     await tester.pageBack();

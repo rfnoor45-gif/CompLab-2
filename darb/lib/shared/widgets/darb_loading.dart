@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/localization/localization.dart';
 import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
-import 'darb_mark.dart';
+import 'darb_logo.dart';
 
 /// Loading state: the mark is driven from start to destination.
 /// Stands still when the system asks for reduced motion.

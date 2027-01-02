@@ -72,27 +72,24 @@ class _DarbPressableState extends State<DarbPressable> {
   );
 }
 
-/// An icon on a soft fill. The tone tells categories apart; the words beside it
-/// always say the same.
+/// A filled icon on a soft tone, for telling categories apart. The words beside
+/// it always say the same.
 class DarbIconTile extends StatelessWidget {
-  const DarbIconTile({required this.icon, this.tone, super.key});
+  const DarbIconTile({required this.icon, required this.tone, super.key});
 
   final IconData icon;
-  final DarbTone? tone;
+  final DarbTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final tone = this.tone ?? context.colors.neutralTone;
-    return ExcludeSemantics(
-      child: Container(
-        width: DarbSize.iconTile,
-        height: DarbSize.iconTile,
-        decoration: BoxDecoration(
-          color: tone.soft,
-          borderRadius: const BorderRadius.all(Radius.circular(DarbRadius.sm)),
-        ),
-        child: Icon(icon, size: 22, color: tone.ink),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: DarbSize.iconTile,
+      height: DarbSize.iconTile,
+      decoration: BoxDecoration(
+        color: tone.soft,
+        borderRadius: const BorderRadius.all(Radius.circular(DarbRadius.sm)),
       ),
-    );
-  }
+      child: Icon(icon, color: tone.ink),
+    ),
+  );
 }

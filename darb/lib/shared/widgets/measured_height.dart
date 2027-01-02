@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 /// Reports the height of its child after each layout that changes it.
 ///
-/// The map has to know how much of it is covered, and that depends on language,
-/// text size and content, so it can't be a constant.
+/// The home sheet must never be lowered past its search bar, and how high that
+/// is depends on language and text size, so it can't be a constant.
 class MeasuredHeight extends SingleChildRenderObjectWidget {
   const MeasuredHeight({
     required this.onChanged,

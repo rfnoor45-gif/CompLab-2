@@ -1,10 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:darb/app/router/app_router.dart';
+import 'package:darb/app/theme/darb_colors.dart';
+import 'package:darb/app/theme/darb_icons.dart';
 import 'package:darb/core/services/key_value_store.dart';
 import 'package:darb/core/utilities/text_input.dart';
 import 'package:darb/dev/sample_places.dart';
-import 'package:darb/features/search/search_screen.dart';
+import 'package:darb/domain/trip_draft_controller.dart';
+import 'package:darb/features/reports/report_category.dart';
+import 'package:darb/shared/widgets/darb_logo.dart';
+import 'package:darb/shared/widgets/darb_row.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,7 +100,7 @@ void main() {
     AppRoutes.reports,
     AppRoutes.profile,
     AppRoutes.gallery,
-    AppRoutes.searchFor(SearchPurpose.origin),
+    AppRoutes.searchFor(TripStop.origin),
   ];
 
   Future<void> open(
@@ -111,11 +116,15 @@ void main() {
     final app = testDependencies(
       store: FakeStore({
         ...savedSettings(language: language, theme: theme),
-        StorageKeys.recentSearches: sample.recent,
+        StorageKeys.recentPlaces: sample.recent,
       }),
     );
-    if (sample.origin case final origin?) app.trip.setOrigin(origin);
-    if (sample.destination case final name?) app.trip.setDestination(name);
+    if (sample.origin case final origin?) {
+      app.trip.setStop(TripStop.origin, origin);
+    }
+    if (sample.destination case final name?) {
+      app.trip.setStop(TripStop.destination, name);
+    }
     tester.useReducedMotion();
     await tester.pumpWidget(const SizedBox());
     await tester.pumpDarb(
@@ -205,29 +214,123 @@ void main() {
     }
   }
 
-  testWidgets('sheets hold the worst case on a small phone', (tester) async {
+  for (final language in ['arabic', 'english']) {
     for (final textScale in [1.0, 2.0]) {
-      await open(
+      testWidgets('every sheet fits: $language, text x$textScale', (
         tester,
-        AppRoutes.trip,
-        language: 'english',
-        size: const Size(320, 568),
-        textScale: textScale,
-      );
-      await tester.tapText('Plan route');
-      expect(tester.takeException(), isNull);
-      // The full name can be read here, however long it is.
-      final name = find.text(SamplePlaces.worst.origin!).last;
-      expect(
-        tester
-            .renderObject<RenderParagraph>(
-              find.descendant(of: name, matching: find.byType(RichText)),
-            )
-            .didExceedMaxLines,
-        isFalse,
-      );
+      ) async {
+        Future<void> check(String location, Finder opener) async {
+          await open(
+            tester,
+            location,
+            language: language,
+            size: const Size(320, 568),
+            textScale: textScale,
+          );
+          final list = find.byType(ListView);
+          if (list.evaluate().isNotEmpty) {
+            await tester.scrollUntilVisible(
+              opener,
+              120,
+              scrollable: find
+                  .descendant(of: list, matching: find.byType(Scrollable))
+                  .first,
+            );
+            await tester.ensureVisible(opener);
+            await tester.pumpAndSettle();
+          }
+          await tester.tap(opener);
+          await tester.pumpAndSettle();
+          expect(find.byType(BottomSheet), findsOneWidget, reason: '$opener');
+          expect(tester.takeException(), isNull, reason: '$opener');
+          expectWholeWords(tester, reason: 'the sheet of $opener');
+        }
+
+        Finder button(IconData icon) => find.widgetWithIcon(IconButton, icon);
+        Finder row(IconData icon) => find.widgetWithIcon(DarbRow, icon);
+
+        await check(AppRoutes.map, button(DarbIcons.stack));
+        await check(AppRoutes.map, button(DarbIcons.gpsSlash));
+        await check(AppRoutes.profile, row(DarbIcons.translate));
+        await check(AppRoutes.profile, row(DarbIcons.trash));
+        for (final category in ReportCategory.values) {
+          await check(AppRoutes.reports, row(category.icon));
+        }
+        await check(
+          AppRoutes.trip,
+          find.text(language == 'arabic' ? 'خطط الطريق' : 'Plan route'),
+        );
+
+        // The last one shows both names in full, however long they are.
+        final name = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(SamplePlaces.worst.origin!),
+        );
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: name, matching: find.byType(RichText)),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
+      });
     }
-  });
+  }
+
+  for (final language in ['arabic', 'english']) {
+    for (final width in [320.0, 360.0, 411.0]) {
+      testWidgets('the road keeps clear of the logo: $language, $width', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          AppRoutes.map,
+          language: language,
+          theme: 'light',
+          size: Size(width, 800),
+        );
+        final more = find.widgetWithIcon(IconButton, DarbIcons.arrowsOut);
+        for (final lowered in [false, true]) {
+          if (lowered) {
+            await tester.tap(more);
+            await tester.pumpAndSettle();
+          }
+          final logo = tester.getRect(find.byType(DarbLogo));
+          final clear = logo.inflate(logo.height / 3);
+          final view = tester.binding.renderViews.single;
+          final colours = <int>{};
+          await tester.runAsync(() async {
+            final image = await (view.debugLayer! as OffsetLayer).toImage(
+              view.paintBounds,
+            );
+            final pixels = (await image.toByteData())!;
+            for (var y = math.max(0, clear.top.ceil()); y < clear.bottom; y++) {
+              for (
+                var x = math.max(0, clear.left.ceil());
+                x < math.min(clear.right, width);
+                x++
+              ) {
+                colours.add(pixels.getUint32((y * image.width + x) * 4) >> 8);
+              }
+            }
+            image.dispose();
+          });
+          final c = DarbColors.light;
+          int rgb(Color colour) => colour.toARGB32() & 0xFFFFFF;
+          expect(colours, contains(rgb(c.mapLand)));
+          expect(colours, contains(rgb(c.ink)));
+          for (final road in [c.mapRoad, c.mapEdge, c.mapLane]) {
+            expect(
+              colours,
+              isNot(contains(rgb(road))),
+              reason: 'lowered: $lowered',
+            );
+          }
+        }
+      });
+    }
+  }
 
   testWidgets('typed names keep the direction of their own letters', (
     tester,
@@ -238,5 +341,20 @@ void main() {
     );
     expect(name.textDirection, TextDirection.ltr);
     expect(name.textAlign, TextAlign.right);
+
+    // And while they are typed.
+    await open(tester, AppRoutes.search, language: 'arabic');
+    for (final (text, direction) in [
+      ('Hospital (Gate 3).', TextDirection.ltr),
+      ('الكرادة', TextDirection.rtl),
+    ]) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(
+        (field.textDirection, field.textAlign),
+        (direction, TextAlign.right),
+      );
+    }
   });
 }

@@ -6,8 +6,10 @@ import 'darb_surface.dart';
 
 enum _Kind { primary, secondary, quiet }
 
-/// Text buttons. Use at most one [DarbButton.primary] per screen: it is the one
-/// red surface, and it marks the way forward.
+/// Text buttons.
+///
+/// [DarbButton.primary] is the one heavy element on a screen and says what to
+/// do next, so a screen has at most one. No button is red.
 class DarbButton extends StatelessWidget {
   const DarbButton.primary({
     required this.label,
@@ -56,7 +58,7 @@ class DarbButton extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final (background, foreground) = switch (_kind) {
-      _Kind.primary => (c.accent, c.onAccent),
+      _Kind.primary => (c.solid, c.onSolid),
       _Kind.secondary => (c.field, c.ink),
       _Kind.quiet => (Colors.transparent, c.ink),
     };
@@ -96,9 +98,9 @@ class DarbButton extends StatelessWidget {
         (states) =>
             states.contains(WidgetState.pressed) ||
                 states.contains(WidgetState.focused)
-            ? foreground.withValues(alpha: 0.12)
+            ? foreground.withValues(alpha: 0.14)
             : states.contains(WidgetState.hovered)
-            ? foreground.withValues(alpha: 0.06)
+            ? foreground.withValues(alpha: 0.07)
             : null,
       ),
     );
@@ -136,7 +138,7 @@ class DarbIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.filled = false,
+    this.outlined = false,
     super.key,
   });
 
@@ -144,34 +146,38 @@ class DarbIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Gives the button a fill of its own, for one that stands alone.
-  final bool filled;
+  /// Draws the edge of the button, for one that stands between other things.
+  final bool outlined;
 
   @override
-  Widget build(BuildContext context) => DarbPressable(
-    enabled: onPressed != null,
-    child: IconButton(
-      onPressed: onPressed,
-      tooltip: label,
-      icon: Icon(icon),
-      color: context.colors.ink,
-      disabledColor: context.colors.outline,
-      constraints: const BoxConstraints.tightFor(
-        width: DarbSize.touchCompact,
-        height: DarbSize.touchCompact,
-      ),
-      style: ButtonStyle(
-        backgroundColor: filled
-            ? WidgetStatePropertyAll(context.colors.field)
-            : null,
-        shape: const WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(DarbRadius.md)),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DarbPressable(
+      enabled: onPressed != null,
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: label,
+        icon: Icon(icon),
+        color: c.ink,
+        disabledColor: c.outline,
+        constraints: const BoxConstraints.tightFor(
+          width: DarbSize.touchCompact,
+          height: DarbSize.touchCompact,
+        ),
+        style: ButtonStyle(
+          side: outlined
+              ? WidgetStatePropertyAll(BorderSide(color: c.line))
+              : null,
+          backgroundColor: outlined ? WidgetStatePropertyAll(c.surface) : null,
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(DarbRadius.md)),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 typedef DarbMapControl = ({
@@ -180,32 +186,34 @@ typedef DarbMapControl = ({
   VoidCallback onPressed,
 });
 
-/// Controls that float over the map, joined where they belong together.
+/// Controls that float over the map, in one piece. Phase 02 adds to the list.
 class DarbMapControls extends StatelessWidget {
-  const DarbMapControls({
-    required this.controls,
-    this.axis = Axis.vertical,
-    super.key,
-  });
+  const DarbMapControls({required this.controls, super.key});
 
   final List<DarbMapControl> controls;
-  final Axis axis;
 
   @override
   Widget build(BuildContext context) => DarbSurface(
     elevation: DarbElevation.floating,
     radius: DarbRadius.md,
-    child: Flex(
-      direction: axis,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final control in controls)
-          DarbIconButton(
-            icon: control.icon,
-            label: control.label,
-            onPressed: control.onPressed,
-          ),
-      ],
+    child: IntrinsicHeight(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, control) in controls.indexed) ...[
+            if (index > 0)
+              const VerticalDivider(
+                indent: DarbSpace.md,
+                endIndent: DarbSpace.md,
+              ),
+            DarbIconButton(
+              icon: control.icon,
+              label: control.label,
+              onPressed: control.onPressed,
+            ),
+          ],
+        ],
+      ),
     ),
   );
 }

@@ -11,11 +11,11 @@ void main() {
     final first = await SharedPreferencesStore.open();
     expect(first.getString(StorageKeys.themeMode), isNull);
     await first.setString(StorageKeys.themeMode, 'dark');
-    await first.setStringList(StorageKeys.recentSearches, ['الكرادة']);
+    await first.setStringList(StorageKeys.recentPlaces, ['الكرادة']);
 
     final second = await SharedPreferencesStore.open();
     expect(second.getString(StorageKeys.themeMode), 'dark');
-    expect(second.getStringList(StorageKeys.recentSearches), ['الكرادة']);
+    expect(second.getStringList(StorageKeys.recentPlaces), ['الكرادة']);
 
     await second.remove(StorageKeys.themeMode);
     final third = await SharedPreferencesStore.open();
@@ -26,10 +26,10 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData({
           StorageKeys.themeMode: 3,
-          StorageKeys.recentSearches: 'not a list',
+          StorageKeys.recentPlaces: 'not a list',
         });
     final store = await SharedPreferencesStore.open();
     expect(store.getString(StorageKeys.themeMode), isNull);
-    expect(store.getStringList(StorageKeys.recentSearches), isNull);
+    expect(store.getStringList(StorageKeys.recentPlaces), isNull);
   });
 }

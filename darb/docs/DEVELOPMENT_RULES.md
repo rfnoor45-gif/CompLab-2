@@ -16,7 +16,9 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 
 4. Dependencies point one way. **[checked]**
    - `core` imports nothing from the rest of the app.
-   - `shared` imports no feature.
+   - `domain` imports only `core`. `shared` imports no feature.
+   - Features don't import each other, except `home` the map. What they share goes to
+     `domain`.
    - Nothing imports `lib/dev`, so it never reaches a release build.
    - Features don't import the router, the shell or `AppDependencies`. The router
      passes each screen what it needs.
@@ -27,8 +29,8 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 
 ## Interface
 
-7. Colours come from `DarbColors` roles; raw hex values live only in the palette.
-   **[checked]**
+7. Colours come from `DarbColors` roles, icons from `DarbIcons`. No button is red.
+   **[checked]** The logo comes from `DarbLogo`, and a screen has one solid element.
 8. Spacing, sizes and durations come from `darb_tokens.dart`.
 9. Use directional layout (`EdgeInsetsDirectional`, `AlignmentDirectional`,
    `start` and `end`). Never `left` or `right` for anything that should mirror.
@@ -68,8 +70,9 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 | `shared_preferences_platform_interface` (dev) | Provides the in-memory storage used to test `SharedPreferencesStore`. |
 
 Fonts are bundled rather than downloaded, so text looks right on the first start
-without a connection. Vazirmatn and Figtree are under the SIL Open Font Licence; the
-licence texts ship with the app and appear on its licence page.
+without a connection. Kufam, Vazirmatn and Schibsted Grotesk are under the SIL
+Open Font Licence; the icon drawings are from Phosphor, under the MIT licence. All licence
+texts ship with the app and appear on its licence page.
 
 ## Phases
 

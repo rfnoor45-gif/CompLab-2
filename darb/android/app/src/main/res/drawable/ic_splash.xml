@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ splash icon. Geometry mirrors lib/shared/widgets/darb_mark.dart. -->
+<!-- Android 12+ splash icon. Geometry mirrors lib/shared/widgets/darb_logo.dart. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="288dp"
     android:height="288dp"
@@ -13,6 +13,6 @@
         <path
             android:pathData="M40,78 L18,78"
             android:strokeWidth="16"
-            android:strokeColor="#D02B2E" />
+            android:strokeColor="#D8232A" />
     </group>
 </vector>

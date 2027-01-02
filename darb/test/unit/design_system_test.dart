@@ -17,38 +17,27 @@ void main() {
   ]) {
     test('$name palette is legible (WCAG AA)', () {
       for (final surface in [
-        c.background,
+        c.page,
         c.surface,
         c.field,
-        c.control,
-        c.mapCanvas,
-        c.mapZone,
+        c.mapLand,
+        c.mapRoad,
       ]) {
         expect(contrast(c.ink, surface), greaterThanOrEqualTo(4.5));
-      }
-      for (final surface in [
-        c.background,
-        c.surface,
-        c.field,
-        c.mapCanvas,
-        c.mapZone,
-      ]) {
         expect(contrast(c.inkMuted, surface), greaterThanOrEqualTo(4.5));
       }
       for (final tone in [
-        c.accentTone,
-        c.neutralTone,
+        c.accidentTone,
         c.trafficTone,
         c.hazardTone,
         c.closureTone,
       ]) {
         expect(contrast(tone.ink, tone.soft), greaterThanOrEqualTo(4.5));
       }
-      expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
-      // Inverted: selected options and messages.
-      expect(contrast(c.background, c.ink), greaterThanOrEqualTo(4.5));
+      expect(contrast(c.onSolid, c.solid), greaterThanOrEqualTo(4.5));
       // Graphics and control boundaries.
-      for (final surface in [c.background, c.surface]) {
+      for (final surface in [c.page, c.surface]) {
+        expect(contrast(c.solid, surface), greaterThanOrEqualTo(3));
         expect(contrast(c.outline, surface), greaterThanOrEqualTo(3));
         expect(contrast(c.accent, surface), greaterThanOrEqualTo(3));
       }
@@ -97,7 +86,7 @@ void main() {
         text.labelSmall!,
       ];
       expect(styles.map((s) => s.fontWeight).toSet(), hasLength(3));
-      expect(styles.map((s) => s.fontSize!).reduce(math.max), 30);
+      expect(styles.map((s) => s.fontSize!).reduce(math.max), 32);
     }
   });
 }

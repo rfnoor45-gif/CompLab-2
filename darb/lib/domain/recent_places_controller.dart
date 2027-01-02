@@ -1,17 +1,17 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/errors/app_exception.dart';
-import '../../core/services/app_logger.dart';
-import '../../core/services/key_value_store.dart';
-import '../../core/utilities/text_input.dart';
+import '../core/errors/app_exception.dart';
+import '../core/services/app_logger.dart';
+import '../core/services/key_value_store.dart';
+import '../core/utilities/text_input.dart';
 
-/// Names the person has entered, newest first, kept on the device only.
-class RecentSearchesController extends ChangeNotifier {
-  RecentSearchesController({
+/// Places the person has entered, newest first, kept on the device only.
+class RecentPlacesController extends ChangeNotifier {
+  RecentPlacesController({
     required this._store,
     required this._logger,
     this._isAllowed = _always,
-  }) : _items = [...?_store.getStringList(StorageKeys.recentSearches)];
+  }) : _items = [...?_store.getStringList(StorageKeys.recentPlaces)];
 
   static const int maxItems = 8;
 
@@ -32,8 +32,8 @@ class RecentSearchesController extends ChangeNotifier {
   ///
   /// Every change applies at once and completes with false when it could not be
   /// saved.
-  Future<bool> add(String query) {
-    final text = cleanTypedText(query);
+  Future<bool> add(String name) {
+    final text = cleanTypedText(name);
     if (text.isEmpty || !isAllowed) return Future.value(true);
     return _replace(
       [
@@ -53,14 +53,14 @@ class RecentSearchesController extends ChangeNotifier {
     notifyListeners();
     try {
       if (items.isEmpty) {
-        await _store.remove(StorageKeys.recentSearches);
+        await _store.remove(StorageKeys.recentPlaces);
       } else {
-        await _store.setStringList(StorageKeys.recentSearches, items);
+        await _store.setStringList(StorageKeys.recentPlaces, items);
       }
       return true;
     } on StorageException catch (error, stackTrace) {
       _logger.error(
-        'Recent searches not saved',
+        'Recent places not saved',
         error: error,
         stackTrace: stackTrace,
       );

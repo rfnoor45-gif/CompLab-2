@@ -173,29 +173,11 @@ abstract class AppLocalizations {
   /// **'Where to?'**
   String get searchOpen;
 
-  /// Short label on the map workspace until the map engine is integrated.
+  /// No description provided for @mapStatus.
   ///
   /// In en, this message translates to:
-  /// **'Live map arrives in Phase 02'**
+  /// **'Arrives in Phase 02'**
   String get mapStatus;
-
-  /// Spoken description of the map workspace.
-  ///
-  /// In en, this message translates to:
-  /// **'Map workspace centred on Baghdad. The live map arrives in Phase 02.'**
-  String get mapWorkspace;
-
-  /// No description provided for @mapCity.
-  ///
-  /// In en, this message translates to:
-  /// **'Baghdad'**
-  String get mapCity;
-
-  /// No description provided for @mapDistance.
-  ///
-  /// In en, this message translates to:
-  /// **'{km} km'**
-  String mapDistance(int km);
 
   /// No description provided for @mapOptions.
   ///
@@ -203,22 +185,10 @@ abstract class AppLocalizations {
   /// **'Map options'**
   String get mapOptions;
 
-  /// No description provided for @mapAppearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get mapAppearance;
-
-  /// No description provided for @mapDataTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Live map'**
-  String get mapDataTitle;
-
   /// No description provided for @mapDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Phase 02 loads real OpenStreetMap data for Iraq here. Until then you see the coordinate grid around Baghdad, drawn to scale.'**
+  /// **'Phase 02 loads the map of Iraq from OpenStreetMap here. The road you see now is an illustration, not a map.'**
   String get mapDataBody;
 
   /// No description provided for @mapExpand.
@@ -230,7 +200,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapCollapse.
   ///
   /// In en, this message translates to:
-  /// **'Show search and trip'**
+  /// **'Show less map'**
   String get mapCollapse;
 
   /// No description provided for @myLocation.
@@ -248,44 +218,8 @@ abstract class AppLocalizations {
   /// No description provided for @locationOffBody.
   ///
   /// In en, this message translates to:
-  /// **'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.'**
+  /// **'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.'**
   String get locationOffBody;
-
-  /// No description provided for @homePlanTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan your trip'**
-  String get homePlanTitle;
-
-  /// No description provided for @homePlanBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a destination to begin'**
-  String get homePlanBody;
-
-  /// No description provided for @homePlanAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan'**
-  String get homePlanAction;
-
-  /// No description provided for @homeOpenTrip.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get homeOpenTrip;
-
-  /// No description provided for @homeOpenTripLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Open trip'**
-  String get homeOpenTripLabel;
-
-  /// No description provided for @homeFromUnset.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting point not set'**
-  String get homeFromUnset;
 
   /// No description provided for @searchHintDestination.
   ///
@@ -320,7 +254,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPending.
   ///
   /// In en, this message translates to:
-  /// **'Place search arrives in Phase 03. Until then DARB keeps the name you type, without a location.'**
+  /// **'Place search arrives in Phase 03. For now DARB keeps the name you type, without a location.'**
   String get searchPending;
 
   /// No description provided for @recentTitle.
@@ -407,12 +341,6 @@ abstract class AppLocalizations {
   /// **'Plan route'**
   String get tripPlanRoute;
 
-  /// No description provided for @tripPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Route calculation arrives in Phase 04.'**
-  String get tripPending;
-
   /// No description provided for @tripReadyTitle.
   ///
   /// In en, this message translates to:
@@ -422,7 +350,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripReadyBody.
   ///
   /// In en, this message translates to:
-  /// **'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.'**
+  /// **'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.'**
   String get tripReadyBody;
 
   /// No description provided for @reportsTitle.
@@ -440,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'Reports arrive in Phase 07.'**
+  /// **'Reports arrive in Phase 07.'**
   String get reportsPendingBody;
 
   /// No description provided for @reportsPlanned.
@@ -512,14 +440,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileGuestBody.
   ///
   /// In en, this message translates to:
-  /// **'You\'re using DARB without an account. Accounts arrive in Phase 06.'**
+  /// **'You\'re using DARB without an account. Accounts arrive in Phase 06.'**
   String get profileGuestBody;
-
-  /// No description provided for @settingsPreferences.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferences'**
-  String get settingsPreferences;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -530,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
+  /// **'Appearance'**
   String get settingsTheme;
 
   /// Follow the device setting.
@@ -718,6 +640,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every road starts at home'**
   String get gallerySample;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live map'**
+  String get mapTitle;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting point'**
+  String get startTitle;
+
+  /// No description provided for @startUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location isn\'t available yet'**
+  String get startUnknown;
+
+  /// No description provided for @startUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting point not set'**
+  String get startUnset;
+
+  /// No description provided for @startSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get startSet;
+
+  /// No description provided for @startChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get startChange;
+
+  /// No description provided for @destinationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destinationTitle;
+
+  /// No description provided for @roadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On the road'**
+  String get roadTitle;
+
+  /// No description provided for @roadEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No road reports'**
+  String get roadEmptyTitle;
+
+  /// No description provided for @roadEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver reports arrive in Phase 07.'**
+  String get roadEmptyBody;
+
+  /// No description provided for @tripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open trip'**
+  String get tripOpen;
+
+  /// No description provided for @tripRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get tripRoutes;
+
+  /// No description provided for @tripRoutesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes yet'**
+  String get tripRoutesEmpty;
+
+  /// No description provided for @tripRoutesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 04 lists them here with time and distance.'**
+  String get tripRoutesBody;
+
+  /// No description provided for @tripRecentDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place to make it your destination.'**
+  String get tripRecentDestination;
+
+  /// No description provided for @tripRecentOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place to start from there.'**
+  String get tripRecentOrigin;
+
+  /// No description provided for @tripRecentChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place to change your destination.'**
+  String get tripRecentChange;
+
+  /// No description provided for @reportsHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How reporting will work'**
+  String get reportsHow;
+
+  /// No description provided for @reportsStepChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you see on the road'**
+  String get reportsStepChoose;
+
+  /// No description provided for @reportsStepPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm where it is'**
+  String get reportsStepPlace;
+
+  /// No description provided for @reportsStepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Other drivers confirm it or clear it'**
+  String get reportsStepConfirm;
+
+  /// No description provided for @reportsCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'What it covers'**
+  String get reportsCovers;
+
+  /// No description provided for @reportTrafficSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-moving traffic'**
+  String get reportTrafficSlow;
+
+  /// No description provided for @reportTrafficStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic at a standstill'**
+  String get reportTrafficStanding;
+
+  /// No description provided for @reportTrafficQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'A queue at a bridge or junction'**
+  String get reportTrafficQueue;
+
+  /// No description provided for @reportAccidentCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'A crash'**
+  String get reportAccidentCrash;
+
+  /// No description provided for @reportAccidentStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'A vehicle stopped on the road'**
+  String get reportAccidentStopped;
+
+  /// No description provided for @reportAccidentEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency services at work'**
+  String get reportAccidentEmergency;
+
+  /// No description provided for @reportHazardSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Potholes or a broken surface'**
+  String get reportHazardSurface;
+
+  /// No description provided for @reportHazardWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water on the road'**
+  String get reportHazardWater;
+
+  /// No description provided for @reportHazardObstacle.
+  ///
+  /// In en, this message translates to:
+  /// **'Debris or an animal'**
+  String get reportHazardObstacle;
+
+  /// No description provided for @reportClosureRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed road'**
+  String get reportClosureRoad;
+
+  /// No description provided for @reportClosureBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed bridge'**
+  String get reportClosureBridge;
+
+  /// No description provided for @reportClosureLane.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed lane or a diversion'**
+  String get reportClosureLane;
+
+  /// No description provided for @galleryLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get galleryLogo;
 }
 
 class _AppLocalizationsDelegate

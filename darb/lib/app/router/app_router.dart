@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/trip_draft_controller.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/navigation/trip_screen.dart';
 import '../../features/profile/design_gallery_screen.dart';
@@ -20,8 +21,7 @@ abstract final class AppRoutes {
   static const String gallery = '/profile/design-system';
   static const String search = '/search';
 
-  static String searchFor(SearchPurpose purpose) =>
-      '$search?for=${purpose.name}';
+  static String searchFor(TripStop stop) => '$search?for=${stop.name}';
 }
 
 /// A page that fades in while rising slightly, for search: it opens from the
@@ -59,32 +59,28 @@ GoRouter createRouter(AppDependencies app, {String? initialLocation}) {
   final rootKey = GlobalKey<NavigatorState>();
 
   Widget search(BuildContext context, GoRouterState state) {
-    final purpose =
-        SearchPurpose.values.asNameMap()[state.uri.queryParameters['for']] ??
-        SearchPurpose.destination;
+    final stop =
+        TripStop.values.asNameMap()[state.uri.queryParameters['for']] ??
+        TripStop.destination;
 
     // Opened from a link there is nothing below to return to.
     void close() =>
         context.canPop() ? context.pop() : context.go(AppRoutes.map);
 
     return SearchScreen(
-      purpose: purpose,
-      recent: app.recentSearches,
+      stop: stop,
+      current: app.trip.nameOf(stop),
+      recent: app.recentPlaces,
       onClose: close,
       onChosen: (name) {
-        switch (purpose) {
-          case SearchPurpose.origin:
-            app.trip.setOrigin(name);
-          case SearchPurpose.destination:
-            app.trip.setDestination(name);
-        }
+        app.trip.setStop(stop, name);
         close();
       },
     );
   }
 
-  void openSearch(BuildContext context, SearchPurpose purpose) =>
-      context.push<void>(AppRoutes.searchFor(purpose));
+  void openSearch(BuildContext context, TripStop stop) =>
+      context.push<void>(AppRoutes.searchFor(stop));
 
   return GoRouter(
     navigatorKey: rootKey,
@@ -115,12 +111,11 @@ GoRouter createRouter(AppDependencies app, {String? initialLocation}) {
                 builder: (context, _) => HomeScreen(
                   map: app.map,
                   trip: app.trip,
-                  recent: app.recentSearches,
+                  recent: app.recentPlaces,
                   settings: app.settings,
-                  onSearch: () =>
-                      openSearch(context, SearchPurpose.destination),
-                  onPickOrigin: () => openSearch(context, SearchPurpose.origin),
+                  onSearch: (stop) => openSearch(context, stop),
                   onOpenTrip: () => context.go(AppRoutes.trip),
+                  onOpenReports: () => context.go(AppRoutes.reports),
                 ),
               ),
             ],
@@ -131,10 +126,8 @@ GoRouter createRouter(AppDependencies app, {String? initialLocation}) {
                 path: AppRoutes.trip,
                 builder: (context, _) => TripScreen(
                   trip: app.trip,
-                  recent: app.recentSearches,
-                  onPickOrigin: () => openSearch(context, SearchPurpose.origin),
-                  onPickDestination: () =>
-                      openSearch(context, SearchPurpose.destination),
+                  recent: app.recentPlaces,
+                  onPick: (stop) => openSearch(context, stop),
                 ),
               ),
             ],
@@ -154,7 +147,7 @@ GoRouter createRouter(AppDependencies app, {String? initialLocation}) {
                 builder: (context, _) => ProfileScreen(
                   config: app.config,
                   settings: app.settings,
-                  recent: app.recentSearches,
+                  recent: app.recentPlaces,
                   onOpenGallery: () => context.go(AppRoutes.gallery),
                 ),
                 routes: [

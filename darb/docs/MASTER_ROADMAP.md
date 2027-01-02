@@ -5,7 +5,7 @@ person has approved the one before it.
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 01 | Foundation and project setup | DESIGN REWORK COMPLETED — AWAITING HUMAN APPROVAL |
+| 01 | Foundation and project setup | REDESIGN COMPLETED — AWAITING HUMAN APPROVAL |
 | 02 | Map engine and Iraq geographic data | Not started |
 | 03 | Search and Iraqi address intelligence | Not started |
 | 04 | Routing and navigation engine | Not started |
@@ -56,11 +56,11 @@ configuration, store releases.
 | Phase | Starts from |
 | --- | --- |
 | 02 | `MapSurface` in `lib/features/map/map_surface.dart`, supplied through `AppDependencies.map` |
-| 03 | `SearchScreen`, between the text field and the recent names; `TripDraftController` moves from names to located places |
+| 03 | `SearchScreen`, between the text field and the recent places; `TripDraftController` moves from names to located places |
 | 04 | `TripDraftController` and `TripScreen`, below the two stops |
 | 05 | The navigation session created in Phase 04 |
 | 06 | `AppConfig` for keys, `SettingsController` for sync, the account section of `ProfileScreen` |
-| 07 | `ReportsScreen` |
+| 07 | `ReportsScreen` and `ReportCategory`; the road row on the home sheet |
 | 08 | Reports from 07 and routes from 04 |
 | 09 | Search, routing and traffic together |
 | 10 | The map engine from 02 and the router from 04 |

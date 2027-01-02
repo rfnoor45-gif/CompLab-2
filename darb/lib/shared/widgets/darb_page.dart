@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
+import '../../app/theme/darb_icons.dart';
 import '../../app/theme/darb_tokens.dart';
 import 'darb_button.dart';
 
@@ -34,7 +35,7 @@ class DarbPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               DarbSpace.lg,
-              DarbSpace.md,
+              DarbSpace.lg,
               DarbSpace.lg,
               DarbSpace.xxl,
             ),
@@ -43,30 +44,14 @@ class DarbPage extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: DarbIconButton(
-                    icon: Icons.arrow_back_rounded,
+                    icon: DarbIcons.arrowLeft,
                     label: context.l10n.back,
                     onPressed: onBack,
-                    filled: true,
+                    outlined: true,
                   ),
                 ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: Theme.of(context).textTheme.displaySmall,
-                        ),
-                      ),
-                    ),
-                    ?action,
-                  ],
-                ),
-              ),
-              const SizedBox(height: DarbSpace.md),
+              _header(context),
+              const SizedBox(height: DarbSpace.lg),
               ...children,
             ],
           ),
@@ -74,25 +59,68 @@ class DarbPage extends StatelessWidget {
       ),
     ),
   );
+
+  /// Title and action on one line, or below each other when text is large.
+  Widget _header(BuildContext context) {
+    final heading = Semantics(
+      header: true,
+      child: Text(title, style: Theme.of(context).textTheme.displaySmall),
+    );
+    if (context.stacksForText) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [heading, ?action],
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: DarbSize.touch),
+      child: Row(
+        children: [
+          Expanded(child: heading),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
+/// The quiet heading above a part of a page or sheet.
+class DarbHeading extends StatelessWidget {
+  const DarbHeading(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(title, style: Theme.of(context).textTheme.labelMedium),
+  );
 }
 
 /// A titled part of a [DarbPage].
 class DarbSection extends StatelessWidget {
-  const DarbSection({required this.title, required this.child, super.key});
+  const DarbSection({
+    required this.title,
+    required this.child,
+    this.hint,
+    super.key,
+  });
 
   final String title;
+
+  /// One sentence on what to do here, when the content doesn't show it.
+  final String? hint;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: DarbSpace.xl),
+    padding: const EdgeInsets.only(top: DarbSpace.xxl),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
+        DarbHeading(title),
+        if (hint != null)
+          Text(hint!, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: DarbSpace.md),
         child,
       ],

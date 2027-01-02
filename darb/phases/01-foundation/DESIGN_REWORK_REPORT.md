@@ -1,3 +1,6 @@
+> **Superseded** by `UI_REWORK_REPORT.md`. The design described here was not approved and is
+> no longer in the app. Kept as a record.
+
 # Phase 01 design rework report
 
 **PHASE 01 — DESIGN REWORK COMPLETED**

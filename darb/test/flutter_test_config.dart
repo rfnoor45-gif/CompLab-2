@@ -18,7 +18,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     return loader.load();
   }
 
-  await load('Figtree', ['figtree/Figtree-Variable.ttf']);
+  await load('SchibstedGrotesk', [
+    'schibsted_grotesk/SchibstedGrotesk-Variable.ttf',
+  ]);
+  await load('Kufam', ['kufam/Kufam-Arabic-Variable.ttf']);
+  await load('DarbIcons', ['darb_icons/DarbIcons.ttf']);
   await load('Vazirmatn', ['vazirmatn/Vazirmatn-Variable.ttf']);
   await testMain();
 }

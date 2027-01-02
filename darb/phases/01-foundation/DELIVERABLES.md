@@ -1,6 +1,6 @@
 # Phase 01 deliverables
 
-**PHASE 01 — DESIGN REWORK COMPLETED, AWAITING HUMAN APPROVAL**
+**PHASE 01 — REDESIGN COMPLETED, AWAITING HUMAN APPROVAL**
 
 ## What works
 
@@ -8,10 +8,10 @@
 | --- | --- |
 | Start-up | Loading mark, then the app. Storage failure offers a retry; a wrong configuration is explained. |
 | Navigation | Four sections, each keeping its place. Bar on phones, rail on wide windows. Back returns to the map before leaving. |
-| Map workspace | Search, map options, expanding, location status, trip panel with recent places, and a labelled coordinate canvas behind the `MapSurface` boundary. |
+| Map workspace | A sheet that can be lowered and raised, with search, starting point, trip, recent places and road information. Map options and location status. A labelled road drawing behind the `MapSurface` boundary. |
 | Search | Takes a typed name as start or destination. Recent names are saved, reusable and removable. |
-| Trip | Set, swap and clear both ends. One button names the next step and says that routes come in Phase 04. |
-| Reports | Describes the planned categories. Nothing can be tapped. |
+| Trip | Set, correct, swap and clear both ends. One button names the next step. A place for routes, empty until Phase 04. |
+| Reports | Four categories that open to what they cover, and how reporting will work. Nothing can be sent. |
 | Profile | Theme, language, saving and clearing of recent places, version, licences. |
 | Design system | Component gallery in non-production builds. |
 | Theme | Light, dark, or as the device. Saved. |
@@ -27,6 +27,7 @@ is named on the screen where it will appear.
 | Path | Content |
 | --- | --- |
 | `lib/app/` | Composition, router, shell, theme, localisation, settings |
+| `lib/domain/` | Trip and recent places |
 | `lib/core/` | Configuration, errors, logging, storage |
 | `lib/features/` | Home, map, search, navigation, reports, profile |
 | `lib/shared/widgets/` | Design-system components |
@@ -34,5 +35,6 @@ is named on the screen where it will appear.
 | `test/` | Unit and widget tests |
 | `android/`, `ios/` | Icons, launch screens, app names, identifiers |
 | `config/` | Development, staging, production |
-| `tool/generate_brand_assets.py` | Renders icons and launch images |
-| `docs/` | Vision, roadmap, rules, design system, structure |
+| `tool/` | Builds launcher icons, the icon font and the title font |
+| `docs/` | Vision, roadmap, rules, structure |
+| `phases/01-foundation/` | Identity, design system, reports, validation, screenshots |

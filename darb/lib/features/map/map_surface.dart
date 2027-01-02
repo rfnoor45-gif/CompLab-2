@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The boundary between DARB and its map engine.
@@ -12,6 +13,11 @@ abstract interface class MapSurface {
   /// Builds the surface. It must fill the space it is given.
   ///
   /// [obscured] is the part covered by interface on top of the map. The engine
-  /// keeps its attribution and the camera's point of interest out of it.
-  Widget build(BuildContext context, {required EdgeInsets obscured});
+  /// keeps its attribution and the camera's point of interest out of it. It
+  /// changes on every frame while the home sheet is dragged, so listen to it
+  /// and move the camera; don't rebuild the map for it.
+  Widget build(
+    BuildContext context, {
+    required ValueListenable<EdgeInsets> obscured,
+  });
 }

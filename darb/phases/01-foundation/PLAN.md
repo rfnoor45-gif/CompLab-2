@@ -30,4 +30,6 @@ interface meets one of these, it says what is missing and which phase brings it.
 | `MapSurface` has a single method | Phase 02 should shape camera and marker APIs around the real engine. |
 | No zoom or compass buttons | They would have nothing to act on. |
 | The location button explains itself | The brief asks for it. It shows that location is off, says why and offers to type a starting point. |
-| Redesign around a full-screen map | The first two versions looked like documents. See `DESIGN_REWORK_REPORT.md`. |
+| A sheet over the map, resting high | Finding a destination comes first, and there is no map to look at yet. Phase 02 lowers one number. See `UI_REWORK_REPORT.md`. |
+| An own icon font | Stock icons look like every other app. 29 icons in 6 KB, built by a script from open drawings. |
+| A `domain` layer | Three screens imported from each other to reach the trip and recent places. |

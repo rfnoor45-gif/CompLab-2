@@ -26,7 +26,7 @@ darb/
     │   ├── router/           Addresses and the screens behind them
     │   ├── shell/            Navigation bar and rail
     │   ├── settings/         Theme, language and privacy choices
-    │   ├── theme/            Palette, type, tokens, ThemeData
+    │   ├── theme/            Palette, type, tokens, icons, ThemeData
     │   └── localization/     ARB files, generated code, language fallback
     ├── core/                 No interface, no DARB features
     │   ├── config/           AppConfig
@@ -34,12 +34,13 @@ darb/
     │   ├── errors/           AppException
     │   ├── services/         AppLogger, KeyValueStore
     │   └── utilities/        Text clean-up
+    ├── domain/               Trip and recent places: state that several screens share
     ├── features/
-    │   ├── home/             Map workspace, its controls and the trip panel
+    │   ├── home/             The sheet over the map, and the map's controls
     │   ├── map/              MapSurface boundary and its placeholder
-    │   ├── search/           Search screen, recent names
-    │   ├── navigation/       Trip draft and trip screen
-    │   ├── reports/          Reports shell
+    │   ├── search/           Search screen
+    │   ├── navigation/       Trip screen
+    │   ├── reports/          Report categories and how reporting will work
     │   └── profile/          Settings, component gallery
     └── shared/widgets/       Design-system components
 ```
@@ -48,8 +49,8 @@ darb/
 
 - `app/settings/` and `app/shell/` were added. Theme and language shape the whole
   app, so they don't belong to the profile screen that happens to edit them.
-- `shared/models/` doesn't exist yet. No model is shared; Phase 03 is expected to
-  add the first one (a located place).
+- `domain/` was added in place of `shared/models/`. It holds what the app is about, with
+  no interface. Phase 03 adds the located place here.
 
 ## How it starts
 
@@ -63,7 +64,8 @@ darb/
 
 ```
 app  ──►  features  ──►  shared/widgets  ──►  app/theme, app/localization
-  └──────────┴─────────────►  core  ◄── (depends on nothing)
+  │          ├──────────►  domain
+  └──────────┴──────────►  core  ◄── domain (core depends on nothing)
 ```
 
 `app/theme` and `app/localization` are leaves that any interface code may use. The
@@ -71,22 +73,24 @@ router is the only place that knows both the features and the app's state. It ha
 every screen its data and callbacks through the constructor, so any screen can be
 built alone in a test.
 
-`home` shows the map, the trip and recent places; `navigation` offers recent places;
-`profile` clears them. These three import from other features. Otherwise features don't
-know each other.
+No feature imports another, with one exception: `home` shows the map. What screens share
+is in `domain`. Tests check all of this.
 
 ## The map boundary
 
 `MapSurface` has one method:
 
 ```dart
-Widget build(BuildContext context, {required EdgeInsets obscured});
+Widget build(
+  BuildContext context, {
+  required ValueListenable<EdgeInsets> obscured,
+});
 ```
 
 Phase 02 implements it with MapLibre and passes it to `AppDependencies` in place of
 `PendingMapSurface`. `obscured` tells the engine which part is covered by interface,
-so attribution and the camera's point of interest stay visible. It is measured, so it
-follows language, text size and the expanded map. Camera control,
+so attribution and the camera's point of interest stay visible. It changes on every frame
+while the home sheet moves, without rebuilding the map. Camera control,
 markers and gestures are not defined yet, on purpose: they should follow the real
 engine rather than a guess about it.
 

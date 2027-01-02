@@ -50,38 +50,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchOpen => 'إلى أين؟';
 
   @override
-  String get mapStatus => 'الخريطة الحية في المرحلة 02';
-
-  @override
-  String get mapWorkspace =>
-      'مساحة الخريطة متمركزة على بغداد. تصل الخريطة الحية في المرحلة 02.';
-
-  @override
-  String get mapCity => 'بغداد';
-
-  @override
-  String mapDistance(int km) {
-    return '$km كم';
-  }
+  String get mapStatus => 'تصل في المرحلة 02';
 
   @override
   String get mapOptions => 'خيارات الخريطة';
 
   @override
-  String get mapAppearance => 'المظهر';
-
-  @override
-  String get mapDataTitle => 'الخريطة الحية';
-
-  @override
   String get mapDataBody =>
-      'تعرض المرحلة 02 هنا بيانات OpenStreetMap الحقيقية للعراق. حتى ذلك الحين ترى شبكة الإحداثيات حول بغداد بمقياسها الصحيح.';
+      'تعرض المرحلة 02 هنا خريطة العراق من OpenStreetMap. الطريق الذي تراه الآن رسم توضيحي وليس خريطة.';
 
   @override
-  String get mapExpand => 'توسيع الخريطة';
+  String get mapExpand => 'إظهار مساحة أكبر من الخريطة';
 
   @override
-  String get mapCollapse => 'إظهار البحث والرحلة';
+  String get mapCollapse => 'إظهار مساحة أقل من الخريطة';
 
   @override
   String get myLocation => 'موقعي';
@@ -91,25 +73,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locationOffBody =>
-      'سيطلب درب إذن استخدام موقعك عند وصول الخريطة الحية في المرحلة 02. اكتب الآن المكان الذي تنطلق منه.';
-
-  @override
-  String get homePlanTitle => 'خطط لرحلتك';
-
-  @override
-  String get homePlanBody => 'اختر وجهة للبدء';
-
-  @override
-  String get homePlanAction => 'خطط';
-
-  @override
-  String get homeOpenTrip => 'افتح';
-
-  @override
-  String get homeOpenTripLabel => 'افتح الرحلة';
-
-  @override
-  String get homeFromUnset => 'لم تحدد نقطة الانطلاق';
+      'سيطلب درب إذن استخدام موقعك عند وصول الخريطة الحية في المرحلة 02. اكتب الآن المكان الذي تنطلق منه.';
 
   @override
   String get searchHintDestination => 'ابحث عن وجهة';
@@ -128,7 +92,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchPending =>
-      'يصل البحث عن الأماكن في المرحلة 03. حتى ذلك الحين يحفظ درب الاسم الذي تكتبه من دون موقع.';
+      'يصل البحث عن الأماكن في المرحلة 03. الآن يحفظ درب الاسم الذي تكتبه، من دون موقعه.';
 
   @override
   String get recentTitle => 'الأخيرة';
@@ -175,14 +139,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripPlanRoute => 'خطط الطريق';
 
   @override
-  String get tripPending => 'يصل حساب الطريق في المرحلة 04.';
-
-  @override
   String get tripReadyTitle => 'رحلتك جاهزة';
 
   @override
   String get tripReadyBody =>
-      'لا يستطيع درب حساب الطريق بعد. تضيف المرحلة 04 الطرق وبدائلها والإرشاد خطوة بخطوة.';
+      'لا يستطيع درب حساب الطريق بعد. تضيف المرحلة 04 الطرق وبدائلها والإرشاد خطوة بخطوة.';
 
   @override
   String get reportsTitle => 'بلاغات الطريق';
@@ -191,7 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsPendingTitle => 'الإبلاغ غير متاح بعد';
 
   @override
-  String get reportsPendingBody => 'يصل إرسال البلاغات وعرضها في المرحلة 07.';
+  String get reportsPendingBody => 'يصل إرسال البلاغات وعرضها في المرحلة 07.';
 
   @override
   String get reportsPlanned => 'ما ستتمكن من الإبلاغ عنه';
@@ -228,10 +189,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileGuestBody =>
-      'تستخدم درب من دون حساب. تصل الحسابات في المرحلة 06.';
-
-  @override
-  String get settingsPreferences => 'التفضيلات';
+      'تستخدم درب من دون حساب. تصل الحسابات في المرحلة 06.';
 
   @override
   String get settingsLanguage => 'اللغة';
@@ -347,4 +305,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gallerySample => 'كل درب يبدأ من البيت';
+
+  @override
+  String get mapTitle => 'الخريطة الحية';
+
+  @override
+  String get startTitle => 'نقطة الانطلاق';
+
+  @override
+  String get startUnknown => 'موقعك غير متاح بعد';
+
+  @override
+  String get startUnset => 'لم تحدد نقطة الانطلاق';
+
+  @override
+  String get startSet => 'حدد';
+
+  @override
+  String get startChange => 'تغيير';
+
+  @override
+  String get destinationTitle => 'الوجهة';
+
+  @override
+  String get roadTitle => 'على الطريق';
+
+  @override
+  String get roadEmptyTitle => 'لا توجد بلاغات';
+
+  @override
+  String get roadEmptyBody => 'تصل بلاغات السائقين في المرحلة 07.';
+
+  @override
+  String get tripOpen => 'افتح الرحلة';
+
+  @override
+  String get tripRoutes => 'الطرق';
+
+  @override
+  String get tripRoutesEmpty => 'لا توجد طرق بعد';
+
+  @override
+  String get tripRoutesBody => 'تعرضها المرحلة 04 هنا بالوقت والمسافة.';
+
+  @override
+  String get tripRecentDestination => 'اضغط مكانًا ليصبح وجهتك.';
+
+  @override
+  String get tripRecentOrigin => 'اضغط مكانًا لتنطلق منه.';
+
+  @override
+  String get tripRecentChange => 'اضغط مكانًا لتغيير وجهتك.';
+
+  @override
+  String get reportsHow => 'كيف سيعمل الإبلاغ';
+
+  @override
+  String get reportsStepChoose => 'اختر ما تراه على الطريق';
+
+  @override
+  String get reportsStepPlace => 'أكد مكانه';
+
+  @override
+  String get reportsStepConfirm => 'يؤكده السائقون الآخرون أو ينفونه';
+
+  @override
+  String get reportsCovers => 'ما يشمله';
+
+  @override
+  String get reportTrafficSlow => 'سير بطيء';
+
+  @override
+  String get reportTrafficStanding => 'سير متوقف تمامًا';
+
+  @override
+  String get reportTrafficQueue => 'طابور عند جسر أو تقاطع';
+
+  @override
+  String get reportAccidentCrash => 'تصادم';
+
+  @override
+  String get reportAccidentStopped => 'مركبة متوقفة على الطريق';
+
+  @override
+  String get reportAccidentEmergency => 'فرق الطوارئ في المكان';
+
+  @override
+  String get reportHazardSurface => 'حفر أو طريق متضرر';
+
+  @override
+  String get reportHazardWater => 'مياه على الطريق';
+
+  @override
+  String get reportHazardObstacle => 'عوائق أو حيوان';
+
+  @override
+  String get reportClosureRoad => 'طريق مغلق';
+
+  @override
+  String get reportClosureBridge => 'جسر مغلق';
+
+  @override
+  String get reportClosureLane => 'مسار مغلق أو تحويلة';
+
+  @override
+  String get galleryLogo => 'الشعار';
 }

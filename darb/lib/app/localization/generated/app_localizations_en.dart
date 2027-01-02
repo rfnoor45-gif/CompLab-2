@@ -50,38 +50,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchOpen => 'Where to?';
 
   @override
-  String get mapStatus => 'Live map arrives in Phase 02';
-
-  @override
-  String get mapWorkspace =>
-      'Map workspace centred on Baghdad. The live map arrives in Phase 02.';
-
-  @override
-  String get mapCity => 'Baghdad';
-
-  @override
-  String mapDistance(int km) {
-    return '$km km';
-  }
+  String get mapStatus => 'Arrives in Phase 02';
 
   @override
   String get mapOptions => 'Map options';
 
   @override
-  String get mapAppearance => 'Appearance';
-
-  @override
-  String get mapDataTitle => 'Live map';
-
-  @override
   String get mapDataBody =>
-      'Phase 02 loads real OpenStreetMap data for Iraq here. Until then you see the coordinate grid around Baghdad, drawn to scale.';
+      'Phase 02 loads the map of Iraq from OpenStreetMap here. The road you see now is an illustration, not a map.';
 
   @override
   String get mapExpand => 'Show more map';
 
   @override
-  String get mapCollapse => 'Show search and trip';
+  String get mapCollapse => 'Show less map';
 
   @override
   String get myLocation => 'My location';
@@ -91,25 +73,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationOffBody =>
-      'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.';
-
-  @override
-  String get homePlanTitle => 'Plan your trip';
-
-  @override
-  String get homePlanBody => 'Choose a destination to begin';
-
-  @override
-  String get homePlanAction => 'Plan';
-
-  @override
-  String get homeOpenTrip => 'Open';
-
-  @override
-  String get homeOpenTripLabel => 'Open trip';
-
-  @override
-  String get homeFromUnset => 'Starting point not set';
+      'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.';
 
   @override
   String get searchHintDestination => 'Search for a destination';
@@ -128,7 +92,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchPending =>
-      'Place search arrives in Phase 03. Until then DARB keeps the name you type, without a location.';
+      'Place search arrives in Phase 03. For now DARB keeps the name you type, without a location.';
 
   @override
   String get recentTitle => 'Recent';
@@ -176,14 +140,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPlanRoute => 'Plan route';
 
   @override
-  String get tripPending => 'Route calculation arrives in Phase 04.';
-
-  @override
   String get tripReadyTitle => 'Your trip is ready';
 
   @override
   String get tripReadyBody =>
-      'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.';
+      'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.';
 
   @override
   String get reportsTitle => 'Road reports';
@@ -192,7 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsPendingTitle => 'Reporting isn\'t open yet';
 
   @override
-  String get reportsPendingBody => 'Reports arrive in Phase 07.';
+  String get reportsPendingBody => 'Reports arrive in Phase 07.';
 
   @override
   String get reportsPlanned => 'What you\'ll be able to report';
@@ -229,16 +190,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileGuestBody =>
-      'You\'re using DARB without an account. Accounts arrive in Phase 06.';
-
-  @override
-  String get settingsPreferences => 'Preferences';
+      'You\'re using DARB without an account. Accounts arrive in Phase 06.';
 
   @override
   String get settingsLanguage => 'Language';
 
   @override
-  String get settingsTheme => 'Theme';
+  String get settingsTheme => 'Appearance';
 
   @override
   String get settingsSystem => 'Auto';
@@ -345,4 +303,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySample => 'Every road starts at home';
+
+  @override
+  String get mapTitle => 'Live map';
+
+  @override
+  String get startTitle => 'Starting point';
+
+  @override
+  String get startUnknown => 'Your location isn\'t available yet';
+
+  @override
+  String get startUnset => 'Starting point not set';
+
+  @override
+  String get startSet => 'Set';
+
+  @override
+  String get startChange => 'Change';
+
+  @override
+  String get destinationTitle => 'Destination';
+
+  @override
+  String get roadTitle => 'On the road';
+
+  @override
+  String get roadEmptyTitle => 'No road reports';
+
+  @override
+  String get roadEmptyBody => 'Driver reports arrive in Phase 07.';
+
+  @override
+  String get tripOpen => 'Open trip';
+
+  @override
+  String get tripRoutes => 'Routes';
+
+  @override
+  String get tripRoutesEmpty => 'No routes yet';
+
+  @override
+  String get tripRoutesBody =>
+      'Phase 04 lists them here with time and distance.';
+
+  @override
+  String get tripRecentDestination =>
+      'Tap a place to make it your destination.';
+
+  @override
+  String get tripRecentOrigin => 'Tap a place to start from there.';
+
+  @override
+  String get tripRecentChange => 'Tap a place to change your destination.';
+
+  @override
+  String get reportsHow => 'How reporting will work';
+
+  @override
+  String get reportsStepChoose => 'Choose what you see on the road';
+
+  @override
+  String get reportsStepPlace => 'Confirm where it is';
+
+  @override
+  String get reportsStepConfirm => 'Other drivers confirm it or clear it';
+
+  @override
+  String get reportsCovers => 'What it covers';
+
+  @override
+  String get reportTrafficSlow => 'Slow-moving traffic';
+
+  @override
+  String get reportTrafficStanding => 'Traffic at a standstill';
+
+  @override
+  String get reportTrafficQueue => 'A queue at a bridge or junction';
+
+  @override
+  String get reportAccidentCrash => 'A crash';
+
+  @override
+  String get reportAccidentStopped => 'A vehicle stopped on the road';
+
+  @override
+  String get reportAccidentEmergency => 'Emergency services at work';
+
+  @override
+  String get reportHazardSurface => 'Potholes or a broken surface';
+
+  @override
+  String get reportHazardWater => 'Water on the road';
+
+  @override
+  String get reportHazardObstacle => 'Debris or an animal';
+
+  @override
+  String get reportClosureRoad => 'A closed road';
+
+  @override
+  String get reportClosureBridge => 'A closed bridge';
+
+  @override
+  String get reportClosureLane => 'A closed lane or a diversion';
+
+  @override
+  String get galleryLogo => 'Logo';
 }

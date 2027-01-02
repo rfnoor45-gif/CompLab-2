@@ -16,92 +16,93 @@ class DarbTone {
 
 /// The DARB palette by role. Widgets use these roles, never raw hex values.
 ///
-/// Red means "the way": the one primary action on a screen, the current
-/// section, the destination. It is never a large surface.
+/// Two rules carry the identity:
+///
+/// * [solid] is the one heavy element on a screen: what to do next.
+/// * [accent], the DARB red, means "the way": the destination, the section you
+///   are in, and the end of the road in the logo. It is never a button.
 @immutable
 class DarbColors extends ThemeExtension<DarbColors> {
   const DarbColors({
-    required this.background,
+    required this.page,
     required this.surface,
     required this.field,
-    required this.control,
     required this.line,
     required this.outline,
     required this.ink,
     required this.inkMuted,
+    required this.solid,
+    required this.onSolid,
     required this.accent,
-    required this.onAccent,
-    required this.accentTone,
-    required this.neutralTone,
+    required this.accidentTone,
     required this.trafficTone,
     required this.hazardTone,
     required this.closureTone,
-    required this.mapCanvas,
-    required this.mapZone,
-    required this.mapLine,
+    required this.mapLand,
+    required this.mapRoad,
+    required this.mapEdge,
+    required this.mapLane,
     required this.shadow,
     required this.scrim,
   });
 
-  /// Warm neutrals: paper, not glare.
+  /// Warm white, like good map paper.
   static const DarbColors light = DarbColors(
-    background: Color(0xFFF6F4F1),
+    page: Color(0xFFF4F1EC),
     surface: Color(0xFFFFFFFF),
-    field: Color(0xFFF1EEEA),
-    control: Color(0xFFFFFFFF),
-    line: Color(0xFFE7E3DD),
-    outline: Color(0xFF857F77),
-    ink: Color(0xFF1D1B19),
-    inkMuted: Color(0xFF5F5A54),
-    accent: Color(0xFFD02B2E),
-    onAccent: Color(0xFFFFFFFF),
-    accentTone: DarbTone(ink: Color(0xFFB3201F), soft: Color(0xFFFBE8E6)),
-    neutralTone: DarbTone(ink: Color(0xFF1D1B19), soft: Color(0xFFF1EEEA)),
+    field: Color(0xFFEFEBE4),
+    line: Color(0xFFE2DCD2),
+    outline: Color(0xFF847D73),
+    ink: Color(0xFF1A1A19),
+    inkMuted: Color(0xFF5C5852),
+    solid: Color(0xFF1A1A19),
+    onSolid: Color(0xFFF7F5F1),
+    accent: Color(0xFFD8232A),
+    accidentTone: DarbTone(ink: Color(0xFFB31B22), soft: Color(0xFFFBE7E5)),
     trafficTone: DarbTone(ink: Color(0xFF8A4B00), soft: Color(0xFFFBEBD3)),
-    hazardTone: DarbTone(ink: Color(0xFF6B5D00), soft: Color(0xFFF5EFC9)),
-    closureTone: DarbTone(ink: Color(0xFF3F4A52), soft: Color(0xFFE4E8EA)),
-    mapCanvas: Color(0xFFE9E5DE),
-    mapZone: Color(0xFFEFECE6),
-    mapLine: Color(0xFFD6D0C6),
-    shadow: Color(0x2E3A2F22),
-    scrim: Color(0x661D1B19),
+    hazardTone: DarbTone(ink: Color(0xFF6B5D00), soft: Color(0xFFF4EEC6)),
+    closureTone: DarbTone(ink: Color(0xFF3F4A52), soft: Color(0xFFE3E7E9)),
+    mapLand: Color(0xFFE4DED3),
+    mapRoad: Color(0xFFFBF9F6),
+    mapEdge: Color(0xFFCFC7BA),
+    mapLane: Color(0xFFDDD6CA),
+    shadow: Color(0x33403626),
+    scrim: Color(0x731A1A19),
   );
 
-  /// Deep charcoal. Surfaces rise by getting lighter.
+  /// Graphite. Surfaces rise by getting lighter, and nothing is pure white: it
+  /// would dazzle at night.
   static const DarbColors dark = DarbColors(
-    background: Color(0xFF14161A),
-    surface: Color(0xFF1C1F24),
-    field: Color(0xFF272B31),
-    control: Color(0xFF3B4048),
-    line: Color(0xFF2C3037),
-    outline: Color(0xFF7D848D),
-    ink: Color(0xFFF1EFEC),
-    inkMuted: Color(0xFFA9ADB3),
-    accent: Color(0xFFD02B2E),
-    onAccent: Color(0xFFFFFFFF),
-    accentTone: DarbTone(ink: Color(0xFFFF7A74), soft: Color(0xFF3B2023)),
-    neutralTone: DarbTone(ink: Color(0xFFF1EFEC), soft: Color(0xFF272B31)),
-    trafficTone: DarbTone(ink: Color(0xFFF2B05E), soft: Color(0xFF38291A)),
-    hazardTone: DarbTone(ink: Color(0xFFE0CF62), soft: Color(0xFF322E17)),
-    closureTone: DarbTone(ink: Color(0xFFB9C4CC), soft: Color(0xFF2A3238)),
-    mapCanvas: Color(0xFF181B1F),
-    mapZone: Color(0xFF1D2126),
-    mapLine: Color(0xFF2B3037),
-    shadow: Color(0x80000000),
-    scrim: Color(0x99000000),
+    page: Color(0xFF111213),
+    surface: Color(0xFF191B1C),
+    field: Color(0xFF26292B),
+    line: Color(0xFF2D3032),
+    outline: Color(0xFF7C7F80),
+    ink: Color(0xFFEFEDE8),
+    inkMuted: Color(0xFFA8A6A1),
+    solid: Color(0xFFE2DFD8),
+    onSolid: Color(0xFF151617),
+    accent: Color(0xFFD8232A),
+    accidentTone: DarbTone(ink: Color(0xFFFF7C76), soft: Color(0xFF3A2022)),
+    trafficTone: DarbTone(ink: Color(0xFFF2B05E), soft: Color(0xFF37291A)),
+    hazardTone: DarbTone(ink: Color(0xFFDFCE62), soft: Color(0xFF322E18)),
+    closureTone: DarbTone(ink: Color(0xFFB9C4CC), soft: Color(0xFF2A3136)),
+    mapLand: Color(0xFF141617),
+    mapRoad: Color(0xFF232729),
+    mapEdge: Color(0xFF0A0B0C),
+    mapLane: Color(0xFF363B3E),
+    shadow: Color(0x8C000000),
+    scrim: Color(0xA6000000),
   );
 
   /// Behind everything.
-  final Color background;
+  final Color page;
 
-  /// Cards, bars, panels and sheets.
+  /// Groups, bars and sheets.
   final Color surface;
 
-  /// Fills that can be typed into or chosen from.
+  /// Quiet fills inside a surface.
   final Color field;
-
-  /// The chosen segment, raised from a [field].
-  final Color control;
 
   /// Separators between things of the same kind.
   final Color line;
@@ -112,23 +113,25 @@ class DarbColors extends ThemeExtension<DarbColors> {
   final Color ink;
   final Color inkMuted;
 
-  /// Red as a fill under [onAccent].
+  /// The one heavy element on a screen.
+  final Color solid;
+  final Color onSolid;
+
+  /// The way.
   final Color accent;
-  final Color onAccent;
 
-  /// Red as text or icon, and its soft fill.
-  final DarbTone accentTone;
-  final DarbTone neutralTone;
-
-  /// Report categories. Accidents use [accentTone].
+  /// Report categories.
+  final DarbTone accidentTone;
   final DarbTone trafficTone;
   final DarbTone hazardTone;
   final DarbTone closureTone;
 
-  /// The map workspace before there is a map.
-  final Color mapCanvas;
-  final Color mapZone;
-  final Color mapLine;
+  /// Ground, road, kerb and lane marking. They colour the artwork that stands
+  /// in for the map, and are the starting point for the Phase 02 map style.
+  final Color mapLand;
+  final Color mapRoad;
+  final Color mapEdge;
+  final Color mapLane;
 
   final Color shadow;
   final Color scrim;
@@ -142,24 +145,24 @@ class DarbColors extends ThemeExtension<DarbColors> {
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
     DarbTone tone(DarbTone a, DarbTone b) => DarbTone.lerp(a, b, t);
     return DarbColors(
-      background: mix(background, other.background),
+      page: mix(page, other.page),
       surface: mix(surface, other.surface),
       field: mix(field, other.field),
-      control: mix(control, other.control),
       line: mix(line, other.line),
       outline: mix(outline, other.outline),
       ink: mix(ink, other.ink),
       inkMuted: mix(inkMuted, other.inkMuted),
+      solid: mix(solid, other.solid),
+      onSolid: mix(onSolid, other.onSolid),
       accent: mix(accent, other.accent),
-      onAccent: mix(onAccent, other.onAccent),
-      accentTone: tone(accentTone, other.accentTone),
-      neutralTone: tone(neutralTone, other.neutralTone),
+      accidentTone: tone(accidentTone, other.accidentTone),
       trafficTone: tone(trafficTone, other.trafficTone),
       hazardTone: tone(hazardTone, other.hazardTone),
       closureTone: tone(closureTone, other.closureTone),
-      mapCanvas: mix(mapCanvas, other.mapCanvas),
-      mapZone: mix(mapZone, other.mapZone),
-      mapLine: mix(mapLine, other.mapLine),
+      mapLand: mix(mapLand, other.mapLand),
+      mapRoad: mix(mapRoad, other.mapRoad),
+      mapEdge: mix(mapEdge, other.mapEdge),
+      mapLane: mix(mapLane, other.mapLane),
       shadow: mix(shadow, other.shadow),
       scrim: mix(scrim, other.scrim),
     );

@@ -1,301 +1,195 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
 import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
-import '../../shared/widgets/darb_surface.dart';
 import 'map_surface.dart';
 
-/// Stands where the map will be until Phase 02: the empty coordinate canvas a
-/// map engine shows before its data arrives, centred on the pilot city.
+/// Stands where the map will be until Phase 02: one road, drawn large, taking
+/// the same bend as the road in the logo, and a line that says what is missing.
 ///
-/// Everything on it is true. The meridians and parallels are where they say, and
-/// the rings are drawn at the distances they name. It shows no roads, water or
-/// places, because DARB has no data for them yet, and it says so.
+/// It is an illustration and can't be mistaken for anything else. It has no
+/// places, coordinates, distances or position, because DARB knows none yet.
 class PendingMapSurface implements MapSurface {
   const PendingMapSurface();
 
-  /// Below this height the status moves to the top, away from the controls.
-  static const double _lowHeight = 220;
+  /// Below this much free height the sheet is all that matters.
+  static const double _leastHeight = 96;
+
+  /// Width left to the map controls beside the caption.
+  static const double _controlsWidth = 184;
 
   @override
-  Widget build(BuildContext context, {required EdgeInsets obscured}) {
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      label: l10n.mapWorkspace,
-      child: ExcludeSemantics(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final visible = obscured.deflateRect(
-              Offset.zero & constraints.biggest,
-            );
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _CoordinateCanvasPainter(
-                      obscured: obscured,
-                      colours: context.colors,
-                      city: l10n.mapCity,
-                      distance: l10n.mapDistance,
-                      direction: Directionality.of(context),
-                      cityStyle: text.titleSmall!,
-                      labelStyle: text.labelSmall!.copyWith(fontSize: 11),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: obscured + const EdgeInsets.all(DarbSpace.lg),
-                  child: Align(
-                    alignment: visible.height < _lowHeight
-                        ? AlignmentDirectional.topStart
-                        : AlignmentDirectional.bottomStart,
-                    child: const _StatusPill(),
-                  ),
-                ),
-              ],
+  Widget build(
+    BuildContext context, {
+    required ValueListenable<EdgeInsets> obscured,
+  }) => LayoutBuilder(
+    builder: (context, constraints) => Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _RoadPainter(
+              obscured: obscured,
+              colours: context.colors,
+              mirrored: Directionality.of(context) == TextDirection.rtl,
+            ),
+          ),
+        ),
+        ValueListenableBuilder(
+          valueListenable: obscured,
+          builder: (context, insets, caption) {
+            final free = constraints.maxHeight - insets.vertical;
+            return Padding(
+              // Never more than there is, while the sheet covers everything.
+              padding: free > 0 ? insets : EdgeInsets.zero,
+              child: AnimatedOpacity(
+                duration: context.motion(DarbMotion.quick),
+                opacity: free < _leastHeight ? 0 : 1,
+                child: caption,
+              ),
             );
           },
+          child: const Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                DarbSpace.lg,
+                0,
+                _controlsWidth,
+                DarbSpace.lg,
+              ),
+              child: _Caption(),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Caption extends StatelessWidget {
+  const _Caption();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.mapTitle, style: text.titleSmall),
+            Text(l10n.mapStatus, style: text.bodySmall),
+          ],
         ),
       ),
     );
   }
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill();
-
-  /// Keeps clear of the map controls on the other side.
-  static const double _maxWidth = 240;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: _maxWidth),
-    child: DarbSurface(
-      radius: DarbRadius.sm,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DarbSpace.md,
-          vertical: DarbSpace.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.schedule_rounded,
-              size: 16,
-              color: context.colors.inkMuted,
-            ),
-            const SizedBox(width: DarbSpace.sm),
-            Flexible(
-              child: Text(
-                context.l10n.mapStatus,
-                textScaler: MediaQuery.textScalerOf(context)
-                    .clamp(maxScaleFactor: 1.3),
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _CoordinateCanvasPainter extends CustomPainter {
-  const _CoordinateCanvasPainter({
+/// A road that comes in at the top, bends, and leaves at the far side. It grows
+/// and shrinks with the part of the map that can be seen.
+class _RoadPainter extends CustomPainter {
+  _RoadPainter({
     required this.obscured,
     required this.colours,
-    required this.city,
-    required this.distance,
-    required this.direction,
-    required this.cityStyle,
-    required this.labelStyle,
-  });
+    required this.mirrored,
+  }) : super(repaint: obscured);
 
-  /// Baghdad, the pilot city.
-  static const double _latitude = 33.3152;
-  static const double _longitude = 44.3661;
+  /// Kept clear at the start, where the logo lies over the map on phones.
+  static const double _logoWidth = 152;
 
-  /// Mean length of one degree of latitude.
-  static const double _kmPerDegree = 111.195;
+  /// How wide the road is, and how far its outer edge is from the centre of
+  /// the bend, both in radii.
+  static const double _road = 0.72;
+  static const double _reach = 1 + _road / 2;
 
-  /// Lines every 0.025 degrees, every second one labelled.
-  static const double _step = 0.025;
-  static const List<int> _rings = [5, 10, 15, 20];
-
-  final EdgeInsets obscured;
+  final ValueListenable<EdgeInsets> obscured;
   final DarbColors colours;
-  final String city;
-  final String Function(int km) distance;
-  final TextDirection direction;
-  final TextStyle cityStyle;
-  final TextStyle labelStyle;
+
+  /// The road always bends away from where text starts.
+  final bool mirrored;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas
       ..clipRect(Offset.zero & size)
-      ..drawColor(colours.mapCanvas, BlendMode.src);
-    final visible = obscured.deflateRect(Offset.zero & size);
-    final centre = visible.center;
-    // The ten-kilometre ring fits what can be seen.
-    final pxPerKm = math.max(
-      math.min(visible.width, visible.height) * 0.42 / 10,
-      4.0,
+      ..drawColor(colours.mapLand, BlendMode.src);
+    if (mirrored) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+
+    // Measured from the visible part, in the direction of reading.
+    final insets = obscured.value;
+    final left = mirrored ? insets.right : insets.left;
+    final width = size.width - insets.horizontal;
+    final height = math.max(size.height - insets.bottom, 160.0);
+
+    final radius = math.min(
+      height * 0.5,
+      math.min(width * 0.5, (width - _logoWidth) / _reach),
     );
+    final centre = Offset(left + width, height * 0.66 - radius);
+    final road = radius * _road;
 
-    for (final km in _rings.reversed) {
-      canvas.drawCircle(
-        centre,
-        km * pxPerKm,
-        Paint()
-          ..color = Color.lerp(
-            colours.mapCanvas,
-            colours.mapZone,
-            // Each ring is a little lighter than the one around it.
-            1 - _rings.indexOf(km) / _rings.length,
-          )!,
-      );
+    Path lane(double offset) {
+      final r = radius + offset;
+      return Path()
+        ..moveTo(centre.dx - r, math.min(-road, centre.dy - 1))
+        ..lineTo(centre.dx - r, centre.dy)
+        ..arcToPoint(
+          Offset(centre.dx, centre.dy + r),
+          radius: Radius.circular(r),
+          clockwise: false,
+        )
+        ..lineTo(size.width + road, centre.dy + r);
     }
 
-    final labels = <(String, Offset)>[];
-    _grid(canvas, size, visible, centre, pxPerKm, labels);
-
-    final ring = Paint()
-      ..color = colours.mapLine
+    final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    for (final km in _rings) {
-      canvas.drawCircle(centre, km * pxPerKm, ring);
-    }
-
-    for (final (text, position) in labels) {
-      _text(canvas, text, labelStyle, position);
-    }
-    for (final km in _rings) {
-      final y = centre.dy + km * pxPerKm;
-      if (y > visible.bottom - 72) break; // The status stands there.
-      _text(
-        canvas,
-        distance(km),
-        labelStyle,
-        Offset(centre.dx, y),
-        boxed: true,
+      ..strokeWidth = road + 5
+      ..color = colours.mapEdge;
+    canvas
+      ..drawPath(lane(0), paint)
+      ..drawPath(
+        lane(0),
+        paint
+          ..strokeWidth = road
+          ..color = colours.mapRoad,
       );
+
+    paint
+      ..strokeWidth = math.max(road * 0.018, 2)
+      ..color = colours.mapLane;
+    canvas.drawPath(lane(0), paint);
+    for (final side in const [-1, 1]) {
+      _dash(canvas, lane(side * road / 4), paint, road * 0.12);
     }
-    _city(canvas, centre);
   }
 
-  void _grid(
-    Canvas canvas,
-    Size size,
-    Rect visible,
-    Offset centre,
-    double pxPerKm,
-    List<(String, Offset)> labels,
-  ) {
-    final minor = Paint()..color = colours.mapLine.withValues(alpha: 0.45);
-    final major = Paint()..color = colours.mapLine;
-
-    void lines({
-      required double origin,
-      required double pxPerDegree,
-      required double low,
-      required double high,
-      required void Function(double offset, Paint paint) draw,
-      required void Function(double offset, String label) label,
-    }) {
-      final first = ((origin + low / pxPerDegree) / _step).ceil();
-      final last = ((origin + high / pxPerDegree) / _step).floor();
-      for (var i = first; i <= last; i++) {
-        final offset = (i * _step - origin) * pxPerDegree;
-        draw(offset, i.isEven ? major : minor);
-        if (i.isEven) label(offset, '${(i * _step).toStringAsFixed(2)}°');
+  /// Collects the dashes first: one draw call each frame instead of dozens.
+  void _dash(Canvas canvas, Path path, Paint paint, double length) {
+    final dashes = Path();
+    for (final metric in path.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += length * 1.9) {
+        dashes.addPath(metric.extractPath(at, at + length), Offset.zero);
       }
     }
-
-    final isRtl = direction == TextDirection.rtl;
-
-    lines(
-      origin: _latitude,
-      pxPerDegree: _kmPerDegree * pxPerKm,
-      low: centre.dy - size.height,
-      high: centre.dy,
-      draw: (offset, paint) {
-        final y = centre.dy - offset;
-        canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-      },
-      label: (offset, text) {
-        final y = centre.dy - offset - 9;
-        if (y < visible.top + 40 || y > visible.bottom - 64) return;
-        labels.add((
-          text,
-          Offset(isRtl ? visible.right - 32 : visible.left + 32, y),
-        ));
-      },
-    );
-    lines(
-      origin: _longitude,
-      pxPerDegree: _kmPerDegree * math.cos(_latitude * math.pi / 180) * pxPerKm,
-      low: -centre.dx,
-      high: size.width - centre.dx,
-      draw: (offset, paint) {
-        final x = centre.dx + offset;
-        canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-      },
-      label: (offset, text) {
-        final x = centre.dx + offset + 22;
-        if (x < visible.left + 24 || x > visible.right - 24) return;
-        if (visible.height < PendingMapSurface._lowHeight) return;
-        labels.add((text, Offset(x, visible.top + 16)));
-      },
-    );
-  }
-
-  void _city(Canvas canvas, Offset centre) {
-    canvas
-      ..drawCircle(centre, 9, Paint()..color = colours.surface)
-      ..drawCircle(centre, 5, Paint()..color = colours.ink);
-    _text(canvas, city, cityStyle, centre + const Offset(0, 24));
-  }
-
-  /// Draws [text] centred on [position].
-  void _text(
-    Canvas canvas,
-    String text,
-    TextStyle style,
-    Offset position, {
-    bool boxed = false,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-    )..layout();
-    final origin = position - painter.size.center(Offset.zero);
-    if (boxed) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          (origin & painter.size).inflate(4),
-          const Radius.circular(6),
-        ),
-        Paint()..color = colours.mapZone,
-      );
-    }
-    painter
-      ..paint(canvas, origin)
-      ..dispose();
+    canvas.drawPath(dashes, paint);
   }
 
   @override
-  bool shouldRepaint(_CoordinateCanvasPainter oldDelegate) =>
+  bool shouldRepaint(_RoadPainter oldDelegate) =>
       oldDelegate.obscured != obscured ||
       oldDelegate.colours != colours ||
-      oldDelegate.city != city ||
-      oldDelegate.direction != direction;
+      oldDelegate.mirrored != mirrored;
 }

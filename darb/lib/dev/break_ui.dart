@@ -5,6 +5,7 @@ import '../app/dependencies.dart';
 import '../core/config/app_config.dart';
 import '../core/services/app_logger.dart';
 import '../core/services/key_value_store.dart';
+import '../domain/trip_draft_controller.dart';
 import 'sample_places.dart';
 
 /// Runs the complete app on prepared data, with a switch between good and bad.
@@ -39,8 +40,12 @@ class _BreakUiState extends State<_BreakUi> {
       logger: const AppLogger(),
       store: _MemoryStore(_settings, recent: _sample.recent),
     );
-    if (_sample.origin case final origin?) app.trip.setOrigin(origin);
-    if (_sample.destination case final name?) app.trip.setDestination(name);
+    if (_sample.origin case final origin?) {
+      app.trip.setStop(TripStop.origin, origin);
+    }
+    if (_sample.destination case final name?) {
+      app.trip.setStop(TripStop.destination, name);
+    }
     return app;
   }
 

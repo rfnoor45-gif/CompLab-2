@@ -1,8 +1,8 @@
 import 'package:darb/app/settings/settings_controller.dart';
 import 'package:darb/core/services/app_logger.dart';
 import 'package:darb/core/services/key_value_store.dart';
-import 'package:darb/features/navigation/trip_draft_controller.dart';
-import 'package:darb/features/search/recent_searches_controller.dart';
+import 'package:darb/domain/recent_places_controller.dart';
+import 'package:darb/domain/trip_draft_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,9 +50,9 @@ void main() {
     });
   });
 
-  group('RecentSearchesController', () {
-    RecentSearchesController create() =>
-        RecentSearchesController(store: store, logger: log.logger);
+  group('RecentPlacesController', () {
+    RecentPlacesController create() =>
+        RecentPlacesController(store: store, logger: log.logger);
 
     test('lists newest first without duplicates', () async {
       final recent = create();
@@ -71,10 +71,10 @@ void main() {
 
     test('keeps a limited number', () async {
       final recent = create();
-      for (var i = 0; i < RecentSearchesController.maxItems + 3; i++) {
+      for (var i = 0; i < RecentPlacesController.maxItems + 3; i++) {
         await recent.add('$i');
       }
-      expect(recent.items, hasLength(RecentSearchesController.maxItems));
+      expect(recent.items, hasLength(RecentPlacesController.maxItems));
       expect(recent.items.first, '10');
     });
 
@@ -86,7 +86,7 @@ void main() {
       expect(recent.items, ['b']);
       await recent.clear();
       expect(recent.items, isEmpty);
-      expect(store.values, isNot(contains(StorageKeys.recentSearches)));
+      expect(store.values, isNot(contains(StorageKeys.recentPlaces)));
     });
 
     test('never writes what was searched to the log', () async {
@@ -105,14 +105,26 @@ void main() {
       trip.clear();
       expect(notifications, 0);
 
-      trip.setOrigin('Baghdad');
-      trip.setDestination('Basra');
+      trip.setStop(TripStop.origin, 'Baghdad');
+      trip.setStop(TripStop.destination, 'Basra');
       trip.swap();
       expect((trip.origin, trip.destination), ('Basra', 'Baghdad'));
 
       trip.clear();
       expect(trip.isEmpty, isTrue);
       expect(notifications, 4);
+    });
+
+    test('asks for the destination first, then the starting point', () {
+      final trip = TripDraftController();
+      expect(trip.nextStop, TripStop.destination);
+      trip.setStop(TripStop.destination, 'Basra');
+      expect(trip.nextStop, TripStop.origin);
+      expect(trip.isComplete, isFalse);
+      trip.setStop(TripStop.origin, 'Baghdad');
+      expect(trip.isComplete, isTrue);
+      // A complete trip is most often changed by its destination.
+      expect(trip.nextStop, TripStop.destination);
     });
   });
 }

@@ -5,6 +5,8 @@ import 'package:darb/core/config/app_config.dart';
 import 'package:darb/core/errors/app_exception.dart';
 import 'package:darb/core/services/app_logger.dart';
 import 'package:darb/core/services/key_value_store.dart';
+import 'package:darb/features/map/map_surface.dart';
+import 'package:darb/features/map/pending_map_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +57,9 @@ class LogRecorder {
 AppDependencies testDependencies({
   FakeStore? store,
   AppEnvironment environment = AppEnvironment.development,
+  MapSurface map = const PendingMapSurface(),
 }) => AppDependencies(
+  map: map,
   config: AppConfig(environment: environment),
   logger: LogRecorder().logger,
   store: store ?? FakeStore(),

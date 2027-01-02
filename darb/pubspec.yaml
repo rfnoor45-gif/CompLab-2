@@ -26,14 +26,23 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/fonts/figtree/OFL.txt
+    - assets/fonts/darb_icons/LICENSE.txt
+    - assets/fonts/kufam/OFL.txt
+    - assets/fonts/schibsted_grotesk/OFL.txt
     - assets/fonts/vazirmatn/OFL.txt
 
-  # Both are variable fonts: one file holds every weight.
+  # The three typefaces are variable fonts: one file holds every weight.
   fonts:
-    - family: Figtree
+    - family: SchibstedGrotesk
       fonts:
-        - asset: assets/fonts/figtree/Figtree-Variable.ttf
+        - asset: assets/fonts/schibsted_grotesk/SchibstedGrotesk-Variable.ttf
     - family: Vazirmatn
       fonts:
         - asset: assets/fonts/vazirmatn/Vazirmatn-Variable.ttf
+    - family: Kufam
+      fonts:
+        - asset: assets/fonts/kufam/Kufam-Arabic-Variable.ttf
+    # Built by tool/build_icons.py.
+    - family: DarbIcons
+      fonts:
+        - asset: assets/fonts/darb_icons/DarbIcons.ttf

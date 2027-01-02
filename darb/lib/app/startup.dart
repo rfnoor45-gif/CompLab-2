@@ -76,7 +76,7 @@ class _DarbStartupState extends State<DarbStartup> {
             child: Scaffold(
               body: Center(
                 child: _error == null
-                    ? const DarbLoading(size: 112)
+                    ? const DarbLoading(size: 88)
                     : _StartupError(error: _error!, onRetry: _retry),
               ),
             ),

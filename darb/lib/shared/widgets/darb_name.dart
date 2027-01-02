@@ -15,21 +15,32 @@ class DarbName extends StatelessWidget {
 
   final String name;
   final TextStyle? style;
-  final int maxLines;
+
+  /// Null shows the name in full, however long.
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) => Text(
     name,
     maxLines: maxLines,
-    overflow: TextOverflow.ellipsis,
+    // An ellipsis without a limit would cut the name after one line.
+    overflow: maxLines == null ? null : TextOverflow.ellipsis,
     style: style,
-    textDirection: intl.Bidi.detectRtlDirectionality(name)
-        ? TextDirection.rtl
-        : TextDirection.ltr,
-    textAlign: Directionality.of(context) == TextDirection.rtl
-        ? TextAlign.right
-        : TextAlign.left,
+    textDirection: directionOf(name),
+    textAlign: startOf(context),
   );
+
+  /// The direction that most of the letters in [text] are read in.
+  static TextDirection directionOf(String text) =>
+      intl.Bidi.detectRtlDirectionality(text)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+
+  /// Where text starts in the interface, whatever its own direction.
+  static TextAlign startOf(BuildContext context) =>
+      Directionality.of(context) == TextDirection.rtl
+      ? TextAlign.right
+      : TextAlign.left;
 }
 
 extension DarbNameIsolation on String {

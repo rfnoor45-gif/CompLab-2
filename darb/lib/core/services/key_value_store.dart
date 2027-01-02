@@ -21,13 +21,13 @@ abstract final class StorageKeys {
   static const String themeMode = 'settings.theme_mode';
   static const String language = 'settings.language';
   static const String keepsRecent = 'settings.keeps_recent';
-  static const String recentSearches = 'search.recent';
+  static const String recentPlaces = 'search.recent';
 
   static const Set<String> all = {
     themeMode,
     language,
     keepsRecent,
-    recentSearches,
+    recentPlaces,
   };
 }
 

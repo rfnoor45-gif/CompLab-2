@@ -21,7 +21,7 @@ void main() {
     final app = await tester.pumpDarb();
     expect(app.map, isA<PendingMapSurface>());
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Live map arrives in Phase 02'), findsOneWidget);
+    expect(find.text('Arrives in Phase\u00a002'), findsOneWidget);
   });
 
   testWidgets('each unfinished screen says which phase completes it', (
@@ -30,9 +30,6 @@ void main() {
     final app = testDependencies(
       store: FakeStore(savedSettings(language: 'english')),
     );
-    app.trip
-      ..setOrigin('Karrada')
-      ..setDestination('Mansour');
     for (final (location, phase) in [
       (AppRoutes.map, 2),
       (AppRoutes.search, 3),
@@ -43,24 +40,22 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpDarb(dependencies: app, location: location);
       expect(
-        find.textContaining('Phase 0$phase'),
-        findsOneWidget,
+        find.textContaining('Phase\u00a00$phase'),
+        findsWidgets,
         reason: location,
       );
     }
   });
 
-  testWidgets('reports offers nothing to tap while it is not open', (
+  testWidgets('a report category opens to what it covers, and says when', (
     tester,
   ) async {
     await tester.pumpDarb(location: AppRoutes.reports);
-    expect(
-      find.descendant(
-        of: find.byType(ReportsScreen),
-        matching: find.byType(InkWell),
-      ),
-      findsNothing,
-    );
+    await tester.tapText('Closure');
+    expect(find.text('A closed bridge'), findsOneWidget);
+    expect(find.text('Reports arrive in Phase\u00a007.'), findsNWidgets(2));
+    await tester.tapText('Close');
+    expect(find.text('A closed bridge'), findsNothing);
   });
 
   testWidgets('every section opens from the navigation bar', (tester) async {

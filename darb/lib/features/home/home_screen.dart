@@ -1,23 +1,23 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
 import '../../app/settings/settings_controller.dart';
-import '../../app/theme/darb_colors.dart';
+import '../../app/theme/darb_icons.dart';
 import '../../app/theme/darb_tokens.dart';
+import '../../domain/recent_places_controller.dart';
+import '../../domain/trip_draft_controller.dart';
 import '../../shared/widgets/darb_button.dart';
-import '../../shared/widgets/darb_mark.dart';
+import '../../shared/widgets/darb_logo.dart';
 import '../../shared/widgets/darb_surface.dart';
-import '../../shared/widgets/measured_height.dart';
 import '../map/map_surface.dart';
-import '../navigation/trip_draft_controller.dart';
-import '../search/recent_searches_controller.dart';
+import 'home_panel.dart';
 import 'map_sheets.dart';
-import 'trip_panel.dart';
 
-/// The map workspace. The map fills the screen; search, controls and the trip
-/// panel float over it and can be moved out of the way.
+/// Where DARB opens: the map, and over it a sheet with what to do next.
+///
+/// On phones the sheet rests high while there is no map, so that search comes
+/// first. When Phase 02 brings the map, [_HomeScreenState._restingMap] is the
+/// one number to change to give the map the screen.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.map,
@@ -25,32 +25,72 @@ class HomeScreen extends StatefulWidget {
     required this.recent,
     required this.settings,
     required this.onSearch,
-    required this.onPickOrigin,
     required this.onOpenTrip,
+    required this.onOpenReports,
     super.key,
   });
 
   final MapSurface map;
   final TripDraftController trip;
-  final RecentSearchesController recent;
+  final RecentPlacesController recent;
   final SettingsController settings;
-  final VoidCallback onSearch;
-  final VoidCallback onPickOrigin;
+  final ValueChanged<TripStop> onSearch;
   final VoidCallback onOpenTrip;
+  final VoidCallback onOpenReports;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const double _margin = DarbSpace.lg;
+  /// Height of map left free when the sheet rests.
+  static const double _restingMap = 224;
 
-  /// Least height left for the map when the panel holds a lot of text.
-  static const double _minMapHeight = 120;
+  /// Height of the logo's band at the top.
+  static const double _logoBand = 60;
 
-  double _searchHeight = 0;
-  double _panelHeight = 0;
-  bool _expanded = false;
+  /// Least free height that still has room for the controls below the logo.
+  static const double _leastForControls = 64;
+
+  final DraggableScrollableController _sheet = DraggableScrollableController();
+  final ValueNotifier<EdgeInsets> _obscured = ValueNotifier(EdgeInsets.zero);
+  final ValueNotifier<bool> _isLowered = ValueNotifier(false);
+
+  double _headerHeight = 0;
+  double _lowest = 0;
+  double _resting = 0;
+  EdgeInsets _fixed = EdgeInsets.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _sheet.addListener(_follow);
+  }
+
+  @override
+  void dispose() {
+    _sheet.dispose();
+    _obscured.dispose();
+    _isLowered.dispose();
+    super.dispose();
+  }
+
+  /// Passes the position of the sheet on without rebuilding anything.
+  void _follow() {
+    if (!mounted || !_sheet.isAttached) return;
+    _obscured.value = _fixed.copyWith(bottom: _sheet.pixels);
+    _isLowered.value = _sheet.size < (_lowest + _resting) / 2;
+  }
+
+  void _toggleSheet() {
+    final target = _isLowered.value ? _resting : _lowest;
+    final duration = context.motion(DarbMotion.standard);
+    if (duration == Duration.zero) {
+      _sheet.jumpTo(target);
+    } else {
+      _sheet.animateTo(target, duration: duration, curve: DarbMotion.curve);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -58,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     resizeToAvoidBottomInset: false,
     body: LayoutBuilder(
       builder: (context, constraints) =>
-          constraints.maxWidth >= DarbBreakpoint.rail - 88
+          constraints.maxWidth >= DarbBreakpoint.rail - DarbSize.railWidth
           ? _wide(context, constraints.biggest)
           : _narrow(context, constraints.biggest),
     ),
@@ -66,57 +106,70 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _narrow(BuildContext context, Size size) {
     final safeTop = MediaQuery.paddingOf(context).top;
-    final top = safeTop + DarbSpace.sm + _searchHeight;
-    final bottom = _expanded ? 0.0 : _panelHeight;
-    final free = size.height - (_expanded ? safeTop : top) - bottom;
+    _fixed = EdgeInsets.only(top: safeTop + _logoBand);
+    _lowest = ((_headerHeight + DarbSpace.sm) / size.height).clamp(0.1, 0.9);
+    final highest = (1 - (safeTop + DarbSpace.sm) / size.height).clamp(
+      _lowest,
+      1.0,
+    );
+    _resting = (1 - (safeTop + _restingMap) / size.height).clamp(
+      _lowest,
+      highest,
+    );
+    if (!_sheet.isAttached) {
+      // Nobody listens before the first frame.
+      _obscured.value = _fixed.copyWith(bottom: _resting * size.height);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+    }
+
     return Stack(
       children: [
-        Positioned.fill(
-          child: widget.map.build(
-            context,
-            obscured: EdgeInsets.only(
-              top: _expanded ? safeTop : top,
-              bottom: bottom,
-            ),
-          ),
+        Positioned.fill(child: widget.map.build(context, obscured: _obscured)),
+        PositionedDirectional(
+          start: DarbSpace.lg,
+          top: safeTop + DarbSpace.lg,
+          child: const DarbLogo.lockup(),
         ),
-        Positioned(
-          top: safeTop + DarbSpace.sm,
-          left: _margin,
-          right: _margin,
-          child: _Retreating(
-            away: _expanded,
-            towards: const Offset(0, -1.6),
-            child: MeasuredHeight(
-              onChanged: (height) => setState(() => _searchHeight = height),
-              child: _SearchBar(onTap: widget.onSearch),
-            ),
-          ),
-        ),
-        AnimatedPositionedDirectional(
-          duration: context.motion(DarbMotion.standard),
-          curve: DarbMotion.curve,
-          end: _margin,
-          bottom: bottom + _margin,
-          child: _controls(context, free),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: _Retreating(
-            away: _expanded,
-            towards: const Offset(0, 1),
-            child: MeasuredHeight(
-              onChanged: (height) => setState(() => _panelHeight = height),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: math.max(size.height - top - _minMapHeight, 120),
+        ValueListenableBuilder(
+          valueListenable: _obscured,
+          builder: (context, insets, controls) {
+            final hasRoom = size.height - insets.vertical >= _leastForControls;
+            return PositionedDirectional(
+              end: DarbSpace.lg,
+              bottom: insets.bottom + DarbSpace.lg,
+              child: IgnorePointer(
+                ignoring: !hasRoom,
+                child: ExcludeSemantics(
+                  excluding: !hasRoom,
+                  child: AnimatedOpacity(
+                    duration: context.motion(DarbMotion.quick),
+                    opacity: hasRoom ? 1 : 0,
+                    child: controls,
+                  ),
                 ),
-                child: _PanelSheet(child: _panel()),
               ),
-            ),
+            );
+          },
+          child: ValueListenableBuilder(
+            valueListenable: _isLowered,
+            builder: (context, isLowered, _) =>
+                _controls(context, isLowered: isLowered),
           ),
+        ),
+        DraggableScrollableSheet(
+          controller: _sheet,
+          initialChildSize: _resting,
+          minChildSize: _lowest,
+          maxChildSize: highest,
+          snap: true,
+          snapSizes: [
+            if (_resting > _lowest + 0.01 && _resting < highest - 0.01)
+              _resting,
+          ],
+          snapAnimationDuration: DarbMotion.standard,
+          builder: (context, scroll) =>
+              HomeSheet(child: _panel(scroll: scroll)),
         ),
       ],
     );
@@ -124,197 +177,76 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _wide(BuildContext context, Size size) {
     final safe = MediaQuery.paddingOf(context);
-    final side = _expanded ? 0.0 : DarbSize.sidePanelWidth + _margin;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    const side = DarbSize.sidePanelWidth + DarbSpace.lg * 2;
+    _obscured.value = EdgeInsetsDirectional.only(
+      start: side,
+      top: safe.top,
+      bottom: safe.bottom,
+    ).resolve(Directionality.of(context));
     return Stack(
       children: [
-        Positioned.fill(
-          child: widget.map.build(
-            context,
-            obscured: EdgeInsets.only(
-              top: safe.top,
-              bottom: safe.bottom,
-              left: isRtl ? 0 : side,
-              right: isRtl ? side : 0,
-            ),
-          ),
+        Positioned.fill(child: widget.map.build(context, obscured: _obscured)),
+        PositionedDirectional(
+          end: DarbSpace.lg,
+          bottom: safe.bottom + DarbSpace.lg,
+          child: _controls(context),
         ),
         PositionedDirectional(
-          start: _margin,
-          top: safe.top + _margin,
-          bottom: safe.bottom + _margin,
+          start: DarbSpace.lg,
+          top: safe.top + DarbSpace.lg,
+          bottom: safe.bottom + DarbSpace.lg,
           width: DarbSize.sidePanelWidth,
-          child: _Retreating(
-            away: _expanded,
-            towards: Offset(isRtl ? 1.1 : -1.1, 0),
-            child: Column(
-              children: [
-                _SearchBar(onTap: widget.onSearch),
-                const SizedBox(height: DarbSpace.md),
-                Flexible(
-                  child: DarbSurface(
-                    elevation: DarbElevation.floating,
-                    child: SingleChildScrollView(child: _panel()),
-                  ),
-                ),
-              ],
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: DarbSurface(
+              elevation: DarbElevation.floating,
+              radius: DarbRadius.xl,
+              child: _panel(),
             ),
           ),
-        ),
-        PositionedDirectional(
-          end: _margin,
-          bottom: safe.bottom + _margin,
-          child: _controls(context, size.height),
         ),
       ],
     );
   }
 
-  Widget _panel() => TripPanel(
+  Widget _panel({ScrollController? scroll}) => HomePanel(
+    scroll: scroll,
+    onHeaderHeight: (height) {
+      if (height != _headerHeight) setState(() => _headerHeight = height);
+    },
     trip: widget.trip,
     recent: widget.recent,
     onSearch: widget.onSearch,
     onOpenTrip: widget.onOpenTrip,
+    onOpenReports: widget.onOpenReports,
   );
 
-  /// Side by side when the strip of free map is too low for a column.
-  Widget _controls(BuildContext context, double freeHeight) {
+  /// [isLowered] is null where there is no sheet to move.
+  Widget _controls(BuildContext context, {bool? isLowered}) {
     final l10n = context.l10n;
-    final isLow = freeHeight < 220;
-    return Flex(
-      direction: isLow ? Axis.horizontal : Axis.vertical,
-      mainAxisSize: MainAxisSize.min,
-      spacing: DarbSpace.sm,
-      children: [
-        DarbMapControls(
-          axis: isLow ? Axis.horizontal : Axis.vertical,
-          controls: [
-            (
-              icon: Icons.layers_outlined,
-              label: l10n.mapOptions,
-              onPressed: () => showMapOptions(context, widget.settings),
-            ),
-            (
-              icon: _expanded
-                  ? Icons.close_fullscreen_rounded
-                  : Icons.open_in_full_rounded,
-              label: _expanded ? l10n.mapCollapse : l10n.mapExpand,
-              onPressed: () => setState(() => _expanded = !_expanded),
-            ),
-          ],
+    return DarbMapControls(
+      controls: [
+        (
+          icon: DarbIcons.stack,
+          label: l10n.mapOptions,
+          onPressed: () => showMapOptions(context, widget.settings),
         ),
-        DarbMapControls(
-          controls: [
-            (
-              // The crossed-out sign: location is off, and the control says why.
-              icon: Icons.location_disabled_rounded,
-              label: l10n.myLocation,
-              onPressed: () => showLocationUnavailable(
-                context,
-                onPickOrigin: widget.onPickOrigin,
-              ),
-            ),
-          ],
+        if (isLowered != null)
+          (
+            icon: isLowered ? DarbIcons.arrowsIn : DarbIcons.arrowsOut,
+            label: isLowered ? l10n.mapCollapse : l10n.mapExpand,
+            onPressed: _toggleSheet,
+          ),
+        (
+          // The crossed-out sign: location is off, and the control says why.
+          icon: DarbIcons.gpsSlash,
+          label: l10n.myLocation,
+          onPressed: () => showLocationUnavailable(
+            context,
+            onPickOrigin: () => widget.onSearch(TripStop.origin),
+          ),
         ),
       ],
     );
   }
-}
-
-/// Slides its child off and makes it unreachable while it is away.
-class _Retreating extends StatelessWidget {
-  const _Retreating({
-    required this.away,
-    required this.towards,
-    required this.child,
-  });
-
-  final bool away;
-  final Offset towards;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ExcludeFocus(
-    excluding: away,
-    child: ExcludeSemantics(
-      excluding: away,
-      child: IgnorePointer(
-        ignoring: away,
-        child: AnimatedSlide(
-          duration: context.motion(DarbMotion.standard),
-          curve: DarbMotion.curve,
-          offset: away ? towards : Offset.zero,
-          child: child,
-        ),
-      ),
-    ),
-  );
-}
-
-/// The panel docked to the bottom of phones, in one piece with the navigation.
-class _PanelSheet extends StatelessWidget {
-  const _PanelSheet({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    const shape = BorderRadius.vertical(top: Radius.circular(DarbRadius.xl));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: shape,
-        boxShadow: DarbElevation.overlay.shadows(context.colors.shadow),
-      ),
-      child: Material(
-        color: context.colors.surface,
-        borderRadius: shape,
-        clipBehavior: Clip.antiAlias,
-        child: SingleChildScrollView(child: child),
-      ),
-    );
-  }
-}
-
-/// Looks like a search field and opens the search screen.
-class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => DarbPressable(
-    child: DarbSurface(
-      elevation: DarbElevation.floating,
-      child: MergeSemantics(
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DarbSpace.lg,
-                  vertical: DarbSpace.sm,
-                ),
-                child: Row(
-                  children: [
-                    const ExcludeSemantics(child: DarbMark(size: 28)),
-                    const SizedBox(width: DarbSpace.md),
-                    Expanded(
-                      child: Text(
-                        context.l10n.searchOpen,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    Icon(Icons.search_rounded, color: context.colors.inkMuted),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }

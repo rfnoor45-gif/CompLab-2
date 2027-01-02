@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'darb_colors.dart';
+import 'darb_icons.dart';
 import 'darb_tokens.dart';
 import 'darb_typography.dart';
 
@@ -26,15 +27,15 @@ abstract final class DarbTheme {
           seedColor: c.accent,
           brightness: brightness,
         ).copyWith(
-          primary: c.accent,
-          onPrimary: c.onAccent,
+          primary: c.ink,
+          onPrimary: c.page,
           secondary: c.ink,
-          onSecondary: c.background,
-          error: c.accentTone.ink,
+          onSecondary: c.page,
+          error: c.accidentTone.ink,
           surface: c.surface,
           onSurface: c.ink,
           onSurfaceVariant: c.inkMuted,
-          surfaceContainerLowest: c.background,
+          surfaceContainerLowest: c.page,
           surfaceContainerLow: c.surface,
           surfaceContainer: c.surface,
           surfaceContainerHigh: c.field,
@@ -45,15 +46,21 @@ abstract final class DarbTheme {
           scrim: c.scrim,
         );
 
+    Color on(
+      Set<WidgetState> states, {
+      required Color yes,
+      required Color no,
+    }) => states.contains(WidgetState.selected) ? yes : no;
+
     return ThemeData(
       brightness: brightness,
       colorScheme: scheme,
       extensions: [c],
       fontFamily: DarbTypography.latin,
-      fontFamilyFallback: const [DarbTypography.arabic],
+      fontFamilyFallback: const [DarbTypography.arabicText],
       textTheme: text,
-      scaffoldBackgroundColor: c.background,
-      canvasColor: c.background,
+      scaffoldBackgroundColor: c.page,
+      canvasColor: c.page,
       // Touch targets keep their size on every platform.
       visualDensity: VisualDensity.standard,
       // Flat press feedback: no ripple shaders on mid-range GPUs.
@@ -61,6 +68,9 @@ abstract final class DarbTheme {
       highlightColor: c.ink.withValues(alpha: 0.06),
       hoverColor: c.ink.withValues(alpha: 0.04),
       focusColor: c.ink.withValues(alpha: 0.10),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(DarbIcons.arrowLeft),
+      ),
       dividerTheme: DividerThemeData(
         color: c.line,
         thickness: DarbSize.hairline,
@@ -68,26 +78,22 @@ abstract final class DarbTheme {
       ),
       iconTheme: IconThemeData(color: c.ink, size: DarbSize.icon),
       appBarTheme: AppBarThemeData(
-        backgroundColor: c.background,
+        backgroundColor: c.page,
         foregroundColor: c.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: text.titleLarge,
         systemOverlayStyle: systemOverlay(brightness),
       ),
-      // On is ink, not red: a setting is not the way forward.
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? c.ink
-              : Colors.transparent,
+          (states) => on(states, yes: c.solid, no: Colors.transparent),
         ),
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? c.surface : c.outline,
+          (states) => on(states, yes: c.onSolid, no: c.outline),
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.ink : c.outline,
+          (states) => on(states, yes: c.solid, no: c.outline),
         ),
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -107,8 +113,8 @@ abstract final class DarbTheme {
         constraints: const BoxConstraints(maxWidth: DarbSize.pageWidth),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: c.ink,
-        contentTextStyle: text.bodyMedium!.copyWith(color: c.background),
+        backgroundColor: c.solid,
+        contentTextStyle: text.bodyMedium!.copyWith(color: c.onSolid),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         shape: const RoundedRectangleBorder(
@@ -117,10 +123,10 @@ abstract final class DarbTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: c.ink,
+          color: c.solid,
           borderRadius: const BorderRadius.all(Radius.circular(DarbRadius.sm)),
         ),
-        textStyle: text.bodySmall!.copyWith(color: c.background),
+        textStyle: text.bodySmall!.copyWith(color: c.onSolid),
       ),
     );
   }

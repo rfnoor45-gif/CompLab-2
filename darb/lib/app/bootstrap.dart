@@ -41,7 +41,9 @@ void installErrorHandlers(AppLogger logger) {
 
 Stream<LicenseEntry> _fontLicences() async* {
   const fonts = {
-    'Figtree': 'assets/fonts/figtree/OFL.txt',
+    'Kufam': 'assets/fonts/kufam/OFL.txt',
+    'Phosphor Icons': 'assets/fonts/darb_icons/LICENSE.txt',
+    'Schibsted Grotesk': 'assets/fonts/schibsted_grotesk/OFL.txt',
     'Vazirmatn': 'assets/fonts/vazirmatn/OFL.txt',
   };
   for (final MapEntry(key: name, value: path) in fonts.entries) {

@@ -1,9 +1,14 @@
 import 'package:darb/app/router/app_router.dart';
 import 'package:darb/core/services/key_value_store.dart';
 import 'package:darb/core/utilities/text_input.dart';
+import 'package:darb/domain/trip_draft_controller.dart';
+import 'package:darb/features/home/home_panel.dart';
 import 'package:darb/features/home/home_screen.dart';
+import 'package:darb/features/map/map_surface.dart';
 import 'package:darb/features/navigation/trip_screen.dart';
+import 'package:darb/features/reports/reports_screen.dart';
 import 'package:darb/features/search/search_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +17,7 @@ import '../support/harness.dart';
 void main() {
   FakeStore storeWith(List<String> recent) => FakeStore({
     ...savedSettings(language: 'english'),
-    StorageKeys.recentSearches: recent,
+    StorageKeys.recentPlaces: recent,
   });
 
   testWidgets('a name typed from the map becomes the destination', (
@@ -28,11 +33,12 @@ void main() {
     await tester.tapText('Use as destination');
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Al-Mutanabbi Street'), findsOneWidget);
+    expect(find.text('Al-Mutanabbi Street'), findsNWidgets(2));
     expect(app.trip.destination, 'Al-Mutanabbi Street');
-    expect(app.recentSearches.items, ['Al-Mutanabbi Street']);
+    expect(app.recentPlaces.items, ['Al-Mutanabbi Street']);
 
-    await tester.tapText('Open');
+    await tester.tap(find.bySemanticsLabel(RegExp('^Open trip')));
+    await tester.pumpAndSettle();
     expect(find.byType(TripScreen), findsOneWidget);
   });
 
@@ -44,7 +50,7 @@ void main() {
     );
     await tester.tapText('Mansour');
     expect(app.trip.destination, 'Mansour');
-    expect(app.recentSearches.items, ['Mansour', 'Karrada']);
+    expect(app.recentPlaces.items, ['Mansour', 'Karrada']);
   });
 
   testWidgets('the trip button always names the next step', (tester) async {
@@ -69,8 +75,8 @@ void main() {
     await typePlace('Baghdad');
     expect(app.trip.origin, 'Baghdad');
 
-    // It says beforehand, and again afterwards, that there is no route yet.
-    expect(find.textContaining('Phase 04'), findsOneWidget);
+    // The page says that there are no routes yet, and so does the next step.
+    expect(find.text('No routes yet'), findsOneWidget);
     await tester.tapText('Plan route');
     expect(find.text('Your trip is ready'), findsOneWidget);
     expect(find.textContaining("can't calculate a route yet"), findsOneWidget);
@@ -81,8 +87,8 @@ void main() {
   testWidgets('both ends can be swapped and cleared', (tester) async {
     final app = testDependencies(store: storeWith([]));
     app.trip
-      ..setOrigin('Baghdad')
-      ..setDestination('Basra');
+      ..setStop(TripStop.origin, 'Baghdad')
+      ..setStop(TripStop.destination, 'Basra');
     await tester.pumpDarb(dependencies: app, location: AppRoutes.trip);
 
     await tester.tap(find.byTooltip('Swap start and destination'));
@@ -136,27 +142,129 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
-  group('map controls', () {
-    testWidgets('the map can be cleared and brought back', (tester) async {
+  testWidgets('a recent place fills the stop that is asked for next', (
+    tester,
+  ) async {
+    final app = await tester.pumpDarb(
+      dependencies: testDependencies(store: storeWith(['Karrada', 'Mansour'])),
+      location: AppRoutes.trip,
+    );
+    expect(find.textContaining('make it your destination'), findsOneWidget);
+    await tester.tapText('Mansour');
+    expect(app.trip.destination, 'Mansour');
+
+    expect(find.textContaining('start from there'), findsOneWidget);
+    await tester.tapText('Karrada');
+    expect((app.trip.origin, app.trip.destination), ('Karrada', 'Mansour'));
+  });
+
+  testWidgets('a stop that is set can be corrected', (tester) async {
+    final app = testDependencies(store: storeWith([]));
+    app.trip.setStop(TripStop.destination, 'Mansur');
+    await tester.pumpDarb(dependencies: app, location: AppRoutes.trip);
+    await tester.tapText('Mansur');
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Mansur');
+    // Selected, so that typing replaces it.
+    expect(field.controller!.selection.textInside('Mansur'), 'Mansur');
+    // The name it already has is no news.
+    expect(find.text('Use as destination'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'Mansour');
+    await tester.pump();
+    await tester.tapText('Use as destination');
+    expect(app.trip.destination, 'Mansour');
+  });
+
+  group('home', () {
+    double sheetTop(WidgetTester tester) =>
+        tester.getRect(find.byType(HomeSheet)).top;
+
+    testWidgets('the sheet follows the finger and the control', (tester) async {
       await tester.pumpDarb();
-      Rect rect(String text) => tester.getRect(find.text(text));
-      expect(rect('Where to?').top, greaterThan(0));
+      final resting = sheetTop(tester);
 
       await tester.tap(find.byTooltip('Show more map'));
       await tester.pumpAndSettle();
-      expect(rect('Where to?').bottom, lessThan(0));
-      // Under the navigation bar, out of sight and out of reach.
-      expect(find.text('Plan your trip').hitTestable(), findsNothing);
+      expect(sheetTop(tester), greaterThan(resting + 200));
+      // Search stays within reach.
+      expect(find.text('Where to?').hitTestable(), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Show search and trip'));
+      await tester.tap(find.byTooltip('Show less map'));
       await tester.pumpAndSettle();
-      expect(find.text('Plan your trip').hitTestable(), findsOneWidget);
+      expect(sheetTop(tester), closeTo(resting, 1));
+
+      await tester.drag(find.text('Recent'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(sheetTop(tester), lessThan(resting - 100));
+      // Nothing is left of the map, so its controls are gone too.
+      expect(find.byTooltip('Map options').hitTestable(), findsNothing);
+    });
+
+    testWidgets('moving the sheet rebuilds neither the map nor the panel', (
+      tester,
+    ) async {
+      final map = _CountingMap();
+      final app = await tester.pumpDarb(
+        dependencies: testDependencies(
+          store: FakeStore(savedSettings(language: 'english')),
+          map: map,
+        ),
+      );
+      final builds = map.builds;
+      final before = map.obscured!.value;
+      final rebuilt = <Type>{};
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget is HomePanel ||
+            element.findAncestorWidgetOfExactType<HomePanel>() != null) {
+          rebuilt.add(element.widget.runtimeType);
+        }
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Recent')),
+      );
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, 20));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      // The map is told where the sheet is, and nothing is built for it.
+      expect(map.obscured!.value.bottom, lessThan(before.bottom - 100));
+      expect(map.builds, builds);
+      expect(rebuilt, isEmpty);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // The same probe does notice when the panel has something new to show.
+      app.trip.setStop(TripStop.destination, 'Basra');
+      await tester.pump();
+      expect(rebuilt, isNotEmpty);
+      debugOnRebuildDirtyWidget = null;
+    });
+
+    testWidgets('road information leads to reports', (tester) async {
+      await tester.pumpDarb();
+      await tester.tapText('No road reports');
+      expect(find.byType(ReportsScreen), findsOneWidget);
+    });
+
+    testWidgets('the starting point can be set and changed', (tester) async {
+      final app = await tester.pumpDarb();
+      expect(find.text("Your location isn't available yet"), findsOneWidget);
+      await tester.tapText('Starting point');
+      await tester.enterText(find.byType(TextField), 'Karrada');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(app.trip.origin, 'Karrada');
+      expect(find.text('Change'), findsOneWidget);
     });
 
     testWidgets('map options change the appearance', (tester) async {
       final app = await tester.pumpDarb();
       await tester.tap(find.byTooltip('Map options'));
       await tester.pumpAndSettle();
+      expect(find.textContaining('an illustration, not a map'), findsOneWidget);
       await tester.tapText('Dark');
       expect(app.settings.themeMode, ThemeMode.dark);
       expect(tester.theme.brightness, Brightness.dark);
@@ -178,4 +286,19 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
+}
+
+class _CountingMap implements MapSurface {
+  int builds = 0;
+  ValueListenable<EdgeInsets>? obscured;
+
+  @override
+  Widget build(
+    BuildContext context, {
+    required ValueListenable<EdgeInsets> obscured,
+  }) {
+    builds++;
+    this.obscured = obscured;
+    return const SizedBox.expand();
+  }
 }

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/localization.dart';
+import '../theme/darb_icons.dart';
 import '../theme/darb_tokens.dart';
 import 'darb_navigation.dart';
 
@@ -27,23 +28,23 @@ class AppShell extends StatelessWidget {
       // In the order of the router's branches.
       destinations: [
         (
-          icon: Icons.map_outlined,
-          activeIcon: Icons.map_rounded,
+          icon: DarbIcons.mapTrifold,
+          activeIcon: DarbIcons.mapTrifoldFill,
           label: l10n.navMap,
         ),
         (
-          icon: Icons.directions_outlined,
-          activeIcon: Icons.directions_rounded,
+          icon: DarbIcons.path,
+          activeIcon: DarbIcons.pathFill,
           label: l10n.navTrip,
         ),
         (
-          icon: Icons.campaign_outlined,
-          activeIcon: Icons.campaign_rounded,
+          icon: DarbIcons.trafficCone,
+          activeIcon: DarbIcons.trafficConeFill,
           label: l10n.navReports,
         ),
         (
-          icon: Icons.person_outline_rounded,
-          activeIcon: Icons.person_rounded,
+          icon: DarbIcons.user,
+          activeIcon: DarbIcons.userFill,
           label: l10n.navProfile,
         ),
       ],

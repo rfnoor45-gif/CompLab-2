@@ -2,7 +2,7 @@
 """Renders the DARB mark into every launcher-icon and launch-image size.
 
 Needs only Pillow. Run from the project root: python3 tool/generate_brand_assets.py
-The geometry mirrors lib/shared/widgets/darb_mark.dart and
+The geometry mirrors lib/shared/widgets/darb_logo.dart and
 android/app/src/main/res/drawable/ic_mark.xml; change all three together.
 """
 import json
@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "android/app/src/main/res"
 IOS = ROOT / "ios/Runner/Assets.xcassets"
 
-INK_ON_DARK, INK_ON_LIGHT = (241, 239, 236), (29, 27, 25)
-RED, DARK = (208, 43, 46), (20, 22, 26)
+INK_ON_DARK, INK_ON_LIGHT = (239, 237, 232), (26, 26, 25)
+RED, DARK = (216, 35, 42), (17, 18, 19)
 STROKE = 16
 SS = 4  # supersampling factor
 

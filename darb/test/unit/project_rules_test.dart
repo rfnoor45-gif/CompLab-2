@@ -27,8 +27,25 @@ void main() {
     );
   });
 
-  test('shared depends on no feature', () {
-    expect(offenders('shared', RegExp("import '.*features/")), isEmpty);
+  test('shared and domain depend on no feature', () {
+    for (final folder in ['shared', 'domain']) {
+      expect(offenders(folder, RegExp("import '.*features/")), isEmpty);
+    }
+    expect(offenders('domain', RegExp(r"import '.*(app|shared)/")), isEmpty);
+  });
+
+  test('features know nothing of each other, except home of the map', () {
+    final features = RegExp(r'^lib/features/(\w+)/');
+    final imports = RegExp(r"import '\.\./(\w+)/");
+    expect(
+      {
+        for (final MapEntry(key: path, value: source) in sources.entries)
+          if (features.firstMatch(path)?.group(1) case final feature?)
+            for (final match in imports.allMatches(source))
+              '$feature -> ${match.group(1)}',
+      },
+      {'home -> map'},
+    );
   });
 
   test('features never reach for the router or the app composition', () {
@@ -57,6 +74,22 @@ void main() {
           .where((e) => e.value.contains('Color(0x'))
           .map((e) => e.key),
       ['lib/app/theme/darb_colors.dart'],
+    );
+  });
+
+  test('only the DARB icons are used', () {
+    expect(
+      sources.entries
+          .where((e) => RegExp(r'\bIcons\.').hasMatch(e.value))
+          .map((e) => e.key),
+      isEmpty,
+    );
+  });
+
+  test('no button is red', () {
+    expect(
+      sources['lib/shared/widgets/darb_button.dart'],
+      isNot(contains('accent')),
     );
   });
 
