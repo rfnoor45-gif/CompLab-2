@@ -55,9 +55,7 @@ class DarbButton extends StatelessWidget {
             ],
           );
 
-    const rectangle = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(DarbRadius.control)),
-    );
+    const rectangle = RoundedRectangleBorder();
 
     ButtonStyle style({
       required Color? background,
@@ -71,6 +69,8 @@ class DarbButton extends StatelessWidget {
     }) => ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size(64, DarbSize.touch)),
       padding: WidgetStatePropertyAll(padding),
+      // Labels start where all other text starts.
+      alignment: AlignmentDirectional.centerStart,
       textStyle: WidgetStatePropertyAll(text),
       shape: WidgetStatePropertyAll(shape),
       side: WidgetStatePropertyAll(side),
@@ -79,7 +79,7 @@ class DarbButton extends StatelessWidget {
       animationDuration: DarbMotion.quick,
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled) && background != null
-            ? c.surfaceRaised
+            ? c.tint
             : background ?? Colors.transparent,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
@@ -105,7 +105,7 @@ class DarbButton extends StatelessWidget {
           foreground: c.onAccent,
           shape: const DirectionSignBorder(),
           padding: EdgeInsetsDirectional.fromSTEB(
-            DarbSpace.xl,
+            DarbSpace.lg,
             DarbSpace.md,
             DarbSpace.lg + DirectionSignBorder.pointFor(DarbSize.touch),
             DarbSpace.md,
@@ -119,7 +119,7 @@ class DarbButton extends StatelessWidget {
           background: null,
           foreground: c.ink,
           shape: rectangle,
-          side: BorderSide(color: c.outline),
+          side: BorderSide(color: c.ink),
         ),
         child: child,
       ),
@@ -138,6 +138,7 @@ class DarbIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.alignment = Alignment.center,
     super.key,
   });
 
@@ -145,11 +146,17 @@ class DarbIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
+  /// Where the icon sits in its touch area. At a page margin, put it on that
+  /// side so that it lines up with the text.
+  final AlignmentGeometry alignment;
+
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: onPressed,
     tooltip: label,
     icon: Icon(icon),
+    alignment: alignment,
+    padding: EdgeInsets.zero,
     color: context.colors.ink,
     disabledColor: context.colors.outline,
     constraints: const BoxConstraints.tightFor(
@@ -157,11 +164,7 @@ class DarbIconButton extends StatelessWidget {
       height: DarbSize.touch,
     ),
     style: const ButtonStyle(
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(DarbRadius.control)),
-        ),
-      ),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
     ),
   );
 }

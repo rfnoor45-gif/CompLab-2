@@ -26,18 +26,17 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/fonts/alexandria/OFL.txt
     - assets/fonts/ibm_plex_sans_arabic/OFL.txt
+    - assets/fonts/ibm_plex_sans_condensed/OFL.txt
 
   fonts:
-    - family: Alexandria
-      fonts:
-        - asset: assets/fonts/alexandria/Alexandria-Variable.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Regular.ttf
           weight: 400
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-SemiBold.ttf
-          weight: 600
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: IBMPlexSansCondensed
+      fonts:
+        - asset: assets/fonts/ibm_plex_sans_condensed/IBMPlexSansCondensed-Bold.ttf
+          weight: 700

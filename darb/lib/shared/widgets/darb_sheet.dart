@@ -18,7 +18,12 @@ Future<T?> showDarbSheet<T>(BuildContext context, {required Widget child}) =>
       ),
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(DarbSpace.xl),
+          padding: const EdgeInsets.fromLTRB(
+            DarbSpace.lg,
+            DarbSpace.xl,
+            DarbSpace.lg,
+            DarbSpace.lg,
+          ),
           child: child,
         ),
       ),

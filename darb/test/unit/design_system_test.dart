@@ -17,8 +17,8 @@ void main() {
     ('light', DarbColors.light),
   ]) {
     test('$name palette is legible (WCAG AA)', () {
-      for (final surface in [c.background, c.surface, c.surfaceRaised]) {
-        for (final ink in [c.ink, c.inkMuted, c.accentInk]) {
+      for (final surface in [c.background, c.tint]) {
+        for (final ink in [c.ink, c.inkMuted]) {
           expect(contrast(ink, surface), greaterThanOrEqualTo(4.5));
         }
       }
@@ -26,10 +26,8 @@ void main() {
       // Inverted: selected options and messages.
       expect(contrast(c.background, c.ink), greaterThanOrEqualTo(4.5));
       // Graphics and control boundaries.
-      for (final surface in [c.background, c.surface]) {
-        expect(contrast(c.outline, surface), greaterThanOrEqualTo(3));
-        expect(contrast(c.accent, surface), greaterThanOrEqualTo(3));
-      }
+      expect(contrast(c.outline, c.background), greaterThanOrEqualTo(3));
+      expect(contrast(c.accent, c.background), greaterThanOrEqualTo(3));
     });
   }
 

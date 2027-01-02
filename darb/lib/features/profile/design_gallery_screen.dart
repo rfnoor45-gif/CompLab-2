@@ -9,7 +9,7 @@ import '../../shared/widgets/darb_loading.dart';
 import '../../shared/widgets/darb_mark.dart';
 import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_panel.dart';
+import '../../shared/widgets/darb_row.dart';
 import '../../shared/widgets/darb_sheet.dart';
 import '../../shared/widgets/darb_text_field.dart';
 
@@ -64,14 +64,12 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             children: [
               for (final (name, colour) in [
                 ('background', c.background),
-                ('surface', c.surface),
-                ('surfaceRaised', c.surfaceRaised),
+                ('tint', c.tint),
                 ('line', c.line),
                 ('outline', c.outline),
                 ('ink', c.ink),
                 ('inkMuted', c.inkMuted),
                 ('accent', c.accent),
-                ('accentInk', c.accentInk),
               ])
                 _Swatch(name: name, colour: colour),
             ],
@@ -141,6 +139,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             spacing: DarbSpace.md,
             children: [
               DarbNotice(
+                phase: 2,
                 title: l10n.mapPendingTitle,
                 body: l10n.mapPendingBody,
               ),

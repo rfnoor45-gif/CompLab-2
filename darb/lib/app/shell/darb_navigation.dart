@@ -24,7 +24,7 @@ class DarbNavigation extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const double _railWidth = 96;
-  static const double _itemHeight = 68;
+  static const double _itemHeight = 72;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +34,20 @@ class DarbNavigation extends StatelessWidget {
     final position = -1 + 2 * selected / (count - 1);
     final items = [
       for (final (index, destination) in destinations.indexed)
-        _Item(
-          destination: destination,
-          selected: index == selected,
-          onTap: () => onSelected(index),
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: index == 0
+                ? null
+                : isBar
+                ? BorderDirectional(start: BorderSide(color: c.line))
+                : BorderDirectional(top: BorderSide(color: c.line)),
+          ),
+          child: _Item(
+            destination: destination,
+            selected: index == selected,
+            onTap: () => onSelected(index),
+          ),
         ),
     ];
 
@@ -64,7 +74,7 @@ class DarbNavigation extends StatelessWidget {
       explicitChildNodes: true,
       label: context.l10n.mainNavigation,
       child: Material(
-        color: c.surface,
+        color: c.background,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: isBar
@@ -133,22 +143,27 @@ class _Item extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(destination.icon, color: colour),
-                Text(
-                  destination.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: colour,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            constraints: const BoxConstraints(minHeight: 68),
+            child: Padding(
+              // In the first column this is the page margin.
+              padding: const EdgeInsetsDirectional.only(start: DarbSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(destination.icon, color: colour),
+                  Text(
+                    destination.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                      color: colour,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

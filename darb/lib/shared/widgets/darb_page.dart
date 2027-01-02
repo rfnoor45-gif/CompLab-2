@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
+import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import 'darb_button.dart';
+import 'darb_row.dart';
 
-/// A scrolling page under one large title. The column is capped at a readable
-/// width and stays on the starting side of wide windows.
+/// A scrolling page under one large title. Everything hangs from the starting
+/// margin; wide windows leave the far side empty.
 class DarbPage extends StatelessWidget {
   const DarbPage({
     required this.title,
@@ -43,16 +45,22 @@ class DarbPage extends StatelessWidget {
                     icon: Icons.arrow_back_sharp,
                     label: context.l10n.back,
                     onPressed: onBack,
+                    alignment: AlignmentDirectional.centerStart,
                   ),
                 ),
               Semantics(
                 header: true,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.displaySmall,
+                // Already several times the size of text: growing it with the
+                // rest would only break the word.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
                 ),
               ),
-              const SizedBox(height: DarbSpace.xl),
+              const SizedBox(height: DarbSpace.xxl),
               ...children,
             ],
           ),
@@ -62,26 +70,59 @@ class DarbPage extends StatelessWidget {
   );
 }
 
-/// A titled group within a [DarbPage].
+/// A part of a page, opened by a rule. On wide windows the title moves beside
+/// the content.
 class DarbSection extends StatelessWidget {
-  const DarbSection({required this.title, required this.child, super.key});
+  const DarbSection({required this.child, this.title, super.key});
 
-  final String title;
+  final String? title;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: DarbSpace.xxl),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const SizedBox(height: DarbSpace.md),
-        child,
-      ],
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: DarbSpace.xxl),
+    decoration: BoxDecoration(
+      border: Border(
+        top: BorderSide(color: context.colors.ink, width: DarbSize.rule),
+      ),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final title = this.title == null
+            ? null
+            : Semantics(
+                header: true,
+                child: Text(
+                  this.title!,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              );
+        const top = EdgeInsets.only(top: DarbSpace.lg);
+        // Rows bring their own space above, so the first one already lines up.
+        final content = child is DarbRowGroup
+            ? child
+            : Padding(padding: top, child: child);
+        if (title == null) return content;
+        if (constraints.maxWidth >= DarbBreakpoint.section) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(padding: top, child: title),
+              ),
+              const SizedBox(width: DarbSpace.xl),
+              Expanded(flex: 2, child: content),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(padding: top, child: title),
+            content,
+          ],
+        );
+      },
     ),
   );
 }

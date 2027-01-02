@@ -7,7 +7,7 @@ import '../../shared/widgets/darb_button.dart';
 import '../../shared/widgets/darb_message.dart';
 import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_panel.dart';
+import '../../shared/widgets/darb_row.dart';
 import '../../shared/widgets/darb_text_field.dart';
 import 'recent_searches_controller.dart';
 
@@ -70,17 +70,17 @@ class _SearchScreenState extends State<SearchScreen> {
       body: SafeArea(
         bottom: false,
         child: Align(
-          alignment: Alignment.topCenter,
+          alignment: AlignmentDirectional.topStart,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: DarbSize.pageWidth),
             child: Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
+                    DarbSpace.lg,
                     DarbSpace.sm,
-                    DarbSpace.md,
-                    DarbSpace.sm,
-                    DarbSpace.sm,
+                    DarbSpace.lg,
+                    DarbSpace.xs,
                   ),
                   child: Row(
                     children: [
@@ -88,6 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         icon: Icons.arrow_back_sharp,
                         label: l10n.back,
                         onPressed: widget.onClose,
+                        alignment: AlignmentDirectional.centerStart,
                       ),
                       Expanded(
                         child: Semantics(
@@ -132,7 +133,12 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _results(AppLocalizations l10n, String typed, bool isOrigin) {
     final recent = widget.recent.items;
     return ListView(
-      padding: const EdgeInsets.all(DarbSpace.lg),
+      padding: const EdgeInsets.fromLTRB(
+        DarbSpace.lg,
+        DarbSpace.xl,
+        DarbSpace.lg,
+        DarbSpace.lg,
+      ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         if (typed.isNotEmpty) ...[
@@ -142,10 +148,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 : l10n.searchUseAsDestination(typed),
             onPressed: () => _choose(typed),
           ),
-          const SizedBox(height: DarbSpace.lg),
+          const SizedBox(height: DarbSpace.xl),
         ],
-        DarbNotice(body: l10n.searchPending),
-        const SizedBox(height: DarbSpace.xl),
+        DarbNotice(phase: 3, body: l10n.searchPending),
+        const SizedBox(height: DarbSpace.xxl),
         DarbSection(
           title: l10n.searchRecent,
           child: recent.isEmpty
@@ -157,7 +163,6 @@ class _SearchScreenState extends State<SearchScreen> {
                   children: [
                     for (final item in recent)
                       DarbRow(
-                        icon: Icons.history_sharp,
                         title: item,
                         onTap: () => _choose(item),
                         trailing: DarbIconButton(
@@ -165,6 +170,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           label: l10n.searchRemoveRecent(item),
                           onPressed: () =>
                               _reportIfUnsaved(widget.recent.remove(item)),
+                          alignment: AlignmentDirectional.centerEnd,
                         ),
                       ),
                   ],

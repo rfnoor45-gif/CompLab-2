@@ -4,7 +4,6 @@ import '../../app/localization/localization.dart';
 import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import '../../shared/widgets/darb_button.dart';
-import '../../shared/widgets/darb_mark.dart';
 import '../map/map_surface.dart';
 import '../navigation/trip_draft_controller.dart';
 
@@ -37,9 +36,8 @@ class HomeScreen extends StatelessWidget {
   );
 
   Widget _narrow(BuildContext context, Widget search, Widget panel) {
-    final searchHeight = _SearchEntry.heightFor(context);
     final top =
-        MediaQuery.paddingOf(context).top + searchHeight + DarbSpace.md * 2;
+        MediaQuery.paddingOf(context).top + _SearchEntry.heightFor(context);
     return Column(
       children: [
         Expanded(
@@ -49,12 +47,9 @@ class HomeScreen extends StatelessWidget {
               map.build(context, obscured: EdgeInsets.only(top: top)),
               Align(
                 alignment: Alignment.topCenter,
-                child: SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(DarbSpace.md),
-                    child: search,
-                  ),
+                child: ColoredBox(
+                  color: context.colors.background,
+                  child: SafeArea(bottom: false, child: search),
                 ),
               ),
             ],
@@ -72,10 +67,7 @@ class HomeScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(DarbSpace.md),
-                child: search,
-              ),
+              search,
               Expanded(
                 child: Align(
                   alignment: Alignment.bottomCenter,
@@ -92,61 +84,54 @@ class HomeScreen extends StatelessWidget {
   );
 }
 
-/// Looks like a search field and opens the search screen.
+/// The question at the head of the page. Opens the search screen.
 class _SearchEntry extends StatelessWidget {
   const _SearchEntry({required this.onTap});
 
   final VoidCallback onTap;
 
+  /// Set as a headline already, so it grows less than the text around it.
+  static TextScaler _scaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+
   /// The map needs this before layout to keep clear of the entry.
   static double heightFor(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium!;
-    final line =
-        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
-    return line + DarbSpace.lg * 2;
+    final style = Theme.of(context).textTheme.headlineMedium!;
+    final line = _scaler(context).scale(style.fontSize!) * style.height!;
+    return line + DarbSpace.xl * 2;
   }
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      child: SizedBox(
-        height: heightFor(context),
-        child: Material(
-          color: c.surface,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: c.outline),
-            borderRadius: const BorderRadius.all(
-              Radius.circular(DarbRadius.control),
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DarbSpace.lg),
-              child: Row(
-                children: [
-                  const ExcludeSemantics(child: DarbMark(size: 28)),
-                  const SizedBox(width: DarbSpace.md),
-                  Expanded(
-                    child: Text(
-                      context.l10n.searchOpen,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: SizedBox(
+      height: heightFor(context),
+      child: Material(
+        color: context.colors.background,
+        shape: Border(bottom: BorderSide(color: context.colors.line)),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DarbSpace.lg),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.searchOpen,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textScaler: _scaler(context),
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  Icon(Icons.search_sharp, color: c.inkMuted),
-                ],
-              ),
+                ),
+                const Icon(Icons.search_sharp, size: 28),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _TripPanel extends StatelessWidget {
@@ -161,7 +146,7 @@ class _TripPanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.colors.surface,
+        color: context.colors.background,
         border: Border(top: BorderSide(color: context.colors.line)),
       ),
       child: Padding(
@@ -175,7 +160,7 @@ class _TripPanel extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (destination == null)
-                  Text(l10n.homeNoDestination, style: text.titleMedium)
+                  Text(l10n.homeNoDestination, style: text.bodyLarge)
                 else
                   MergeSemantics(
                     child: Column(

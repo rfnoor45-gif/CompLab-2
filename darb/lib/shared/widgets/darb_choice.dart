@@ -27,14 +27,9 @@ class DarbChoice<T> extends StatelessWidget {
       explicitChildNodes: true,
       label: label,
       child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: c.outline),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(DarbRadius.control),
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
+        color: c.background,
+        shape: RoundedRectangleBorder(side: BorderSide(color: c.ink)),
+        clipBehavior: Clip.hardEdge,
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,16 +69,18 @@ class _Option extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       checked: selected,
       child: Ink(
-        color: selected ? c.ink : c.surface,
+        color: selected ? c.ink : c.background,
         child: InkWell(
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: DarbSize.touch),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(DarbSpace.sm),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(
+              horizontal: DarbSpace.md,
+              vertical: DarbSpace.sm,
+            ),
             child: Text(
               text,
-              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleSmall!
                   .copyWith(color: selected ? c.background : c.ink),
             ),

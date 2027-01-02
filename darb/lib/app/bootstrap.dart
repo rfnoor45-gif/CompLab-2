@@ -41,8 +41,8 @@ void installErrorHandlers(AppLogger logger) {
 
 Stream<LicenseEntry> _fontLicences() async* {
   const fonts = {
-    'Alexandria': 'assets/fonts/alexandria/OFL.txt',
     'IBM Plex Sans Arabic': 'assets/fonts/ibm_plex_sans_arabic/OFL.txt',
+    'IBM Plex Sans Condensed': 'assets/fonts/ibm_plex_sans_condensed/OFL.txt',
   };
   for (final MapEntry(key: name, value: path) in fonts.entries) {
     yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString(path));

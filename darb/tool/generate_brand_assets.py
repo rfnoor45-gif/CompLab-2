@@ -16,7 +16,7 @@ RES = ROOT / "android/app/src/main/res"
 IOS = ROOT / "ios/Runner/Assets.xcassets"
 
 INK_ON_DARK, INK_ON_LIGHT = (242, 243, 243), (18, 20, 21)
-RED, DARK = (217, 43, 38), (14, 15, 16)
+RED, DARK = (228, 0, 43), (14, 15, 16)
 STROKE = 16
 SS = 4  # supersampling factor
 

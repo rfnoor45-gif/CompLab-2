@@ -18,10 +18,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     return loader.load();
   }
 
-  await load('Alexandria', ['alexandria/Alexandria-Variable.ttf']);
   await load('IBMPlexSansArabic', [
-    for (final weight in ['Regular', 'Medium', 'SemiBold'])
+    for (final weight in ['Regular', 'Bold'])
       'ibm_plex_sans_arabic/IBMPlexSansArabic-$weight.ttf',
+  ]);
+  await load('IBMPlexSansCondensed', [
+    'ibm_plex_sans_condensed/IBMPlexSansCondensed-Bold.ttf',
   ]);
   await testMain();
 }

@@ -28,13 +28,10 @@ class DarbTextField extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
 
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderSide: BorderSide(color: color, width: width),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(DarbRadius.control),
-          ),
-        );
+    UnderlineInputBorder border(Color color) => UnderlineInputBorder(
+      borderSide: BorderSide(color: color, width: DarbSize.rule),
+      borderRadius: BorderRadius.zero,
+    );
 
     return ValueListenableBuilder(
       valueListenable: controller,
@@ -43,25 +40,24 @@ class DarbTextField extends StatelessWidget {
         autofocus: autofocus,
         onSubmitted: onSubmitted,
         textInputAction: textInputAction,
-        style: text.bodyLarge,
+        style: text.titleLarge,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: text.bodyLarge!.copyWith(color: c.inkMuted),
-          filled: true,
-          fillColor: c.surface,
-          constraints: const BoxConstraints(minHeight: DarbSize.touch),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: DarbSpace.lg,
-            vertical: DarbSpace.md,
+          hintStyle: text.titleLarge!.copyWith(
+            color: c.inkMuted,
+            fontWeight: FontWeight.w400,
           ),
+          constraints: const BoxConstraints(minHeight: DarbSize.touch),
+          contentPadding: const EdgeInsets.symmetric(vertical: DarbSpace.md),
           enabledBorder: border(c.outline),
-          focusedBorder: border(c.ink, 2),
+          focusedBorder: border(c.ink),
           suffixIcon: value.text.isEmpty
               ? null
               : DarbIconButton(
                   icon: Icons.close_sharp,
                   label: clearLabel,
                   onPressed: controller.clear,
+                  alignment: AlignmentDirectional.centerEnd,
                 ),
         ),
       ),

@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
-import '../../app/theme/darb_tokens.dart';
 import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_panel.dart';
+import '../../shared/widgets/darb_row.dart';
 
 /// Explains what reporting will cover. Nothing here can be tapped until Phase
 /// 07 makes it work.
@@ -17,11 +16,13 @@ class ReportsScreen extends StatelessWidget {
     return DarbPage(
       title: l10n.reportsTitle,
       children: [
-        DarbNotice(
-          title: l10n.reportsPendingTitle,
-          body: l10n.reportsPendingBody,
+        DarbSection(
+          child: DarbNotice(
+            phase: 7,
+            title: l10n.reportsPendingTitle,
+            body: l10n.reportsPendingBody,
+          ),
         ),
-        const SizedBox(height: DarbSpace.xxl),
         DarbSection(
           title: l10n.reportsPlanned,
           child: DarbRowGroup(

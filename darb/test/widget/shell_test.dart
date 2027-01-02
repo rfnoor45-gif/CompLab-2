@@ -9,6 +9,7 @@ import 'package:darb/features/navigation/trip_screen.dart';
 import 'package:darb/features/profile/design_gallery_screen.dart';
 import 'package:darb/features/profile/profile_screen.dart';
 import 'package:darb/features/reports/reports_screen.dart';
+import 'package:darb/shared/widgets/darb_folio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +23,31 @@ void main() {
     expect(app.map, isA<PendingMapSurface>());
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Map not connected yet'), findsOneWidget);
+  });
+
+  testWidgets('each unfinished screen shows the number of its phase', (
+    tester,
+  ) async {
+    for (final (location, phase) in [
+      (AppRoutes.map, 2),
+      (AppRoutes.search, 3),
+      (AppRoutes.trip, 4),
+      (AppRoutes.profile, 6),
+      (AppRoutes.reports, 7),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpDarb(location: location);
+      expect(
+        tester.widget<DarbFolio>(find.byType(DarbFolio)).phase,
+        phase,
+        reason: location,
+      );
+      expect(
+        find.textContaining('Phase 0$phase'),
+        findsOneWidget,
+        reason: 'the words on $location must name the same phase',
+      );
+    }
   });
 
   testWidgets('every section opens from the navigation bar', (tester) async {

@@ -6,7 +6,8 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 
 1. Build only what the current phase covers.
 2. Every control that can be tapped does what it says. Something that isn't
-   ready is described in a `DarbNotice`, not drawn as a button.
+   ready is described in a `DarbNotice` with the number of its phase, not drawn as
+   a button. Remove the notice in the phase that delivers it.
 3. Never show invented places, routes, reports or traffic as real, including in
    screenshots.
 
@@ -62,8 +63,8 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 | `shared_preferences_platform_interface` (dev) | Provides the in-memory storage used to test `SharedPreferencesStore`. |
 
 Fonts are bundled rather than downloaded, so text looks right on the first start
-without a connection. Alexandria and IBM Plex Sans Arabic are both under the SIL
-Open Font Licence; the licence texts ship with the app and appear on its licence
+without a connection. IBM Plex Sans Arabic and IBM Plex Sans Condensed are under the
+SIL Open Font Licence; the licence texts ship with the app and appear on its licence
 page.
 
 ## Phases

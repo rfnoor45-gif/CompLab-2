@@ -10,7 +10,7 @@ import '../../shared/widgets/darb_mark.dart';
 import '../../shared/widgets/darb_message.dart';
 import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_panel.dart';
+import '../../shared/widgets/darb_row.dart';
 import '../../shared/widgets/darb_sheet.dart';
 import '../search/recent_searches_controller.dart';
 
@@ -93,6 +93,7 @@ class ProfileScreen extends StatelessWidget {
           DarbSection(
             title: l10n.profileAccount,
             child: DarbNotice(
+              phase: 6,
               title: l10n.profileAccountTitle,
               body: l10n.profileAccountBody,
             ),
@@ -102,7 +103,6 @@ class ProfileScreen extends StatelessWidget {
             child: DarbRowGroup(
               children: [
                 DarbRow(
-                  icon: Icons.history_sharp,
                   title: l10n.settingsClearRecent,
                   subtitle: l10n.settingsRecentCount(recentCount),
                   onTap: recentCount == 0 ? null : () => _clearRecent(context),
@@ -114,11 +114,11 @@ class ProfileScreen extends StatelessWidget {
             title: l10n.settingsAbout,
             child: DarbRowGroup(
               children: [
-                DarbRow(title: l10n.aboutVersion, subtitle: AppInfo.version),
+                DarbRow(title: l10n.aboutVersion, value: AppInfo.version),
                 if (config.showsDeveloperTools) ...[
                   DarbRow(
                     title: l10n.aboutEnvironment,
-                    subtitle: config.environment.name,
+                    value: config.environment.name,
                   ),
                   DarbRow(
                     title: l10n.aboutGallery,

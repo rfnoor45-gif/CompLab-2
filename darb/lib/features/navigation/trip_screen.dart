@@ -6,7 +6,6 @@ import '../../app/theme/darb_tokens.dart';
 import '../../shared/widgets/darb_button.dart';
 import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_panel.dart';
 import 'trip_draft_controller.dart';
 
 /// Where a trip is set up. Phase 04 adds routes below the two stops.
@@ -30,7 +29,7 @@ class TripScreen extends StatelessWidget {
       builder: (context, _) => DarbPage(
         title: l10n.tripTitle,
         children: [
-          DarbPanel(
+          DarbSection(
             child: Row(
               children: [
                 Expanded(
@@ -64,14 +63,18 @@ class TripScreen extends StatelessWidget {
                   icon: Icons.swap_vert_sharp,
                   label: l10n.tripSwap,
                   onPressed: trip.isEmpty ? null : trip.swap,
+                  alignment: AlignmentDirectional.centerEnd,
                 ),
-                const SizedBox(width: DarbSpace.xs),
               ],
             ),
           ),
-          const SizedBox(height: DarbSpace.lg),
-          DarbNotice(title: l10n.tripPendingTitle, body: l10n.tripPendingBody),
-          const SizedBox(height: DarbSpace.xl),
+          DarbSection(
+            child: DarbNotice(
+              phase: 4,
+              title: l10n.tripPendingTitle,
+              body: l10n.tripPendingBody,
+            ),
+          ),
           if (trip.destination == null)
             DarbButton.sign(
               label: l10n.tripSetDestination,
@@ -95,7 +98,9 @@ class _Stop extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double railWidth = 56;
+  /// The line stands on the page margin, and the text beside it.
+  static const double _lineWidth = 12;
+  static const double railWidth = _lineWidth + DarbSpace.lg;
 
   final String label;
   final String? name;
@@ -116,16 +121,17 @@ class _Stop extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: railWidth,
+                  width: _lineWidth,
                   child: CustomPaint(
                     size: Size.infinite,
                     painter: _StopPainter(
-                      line: c.outline,
+                      line: c.ink,
                       node: isDestination ? c.accent : c.ink,
                       isDestination: isDestination,
                     ),
                   ),
                 ),
+                const SizedBox(width: railWidth - _lineWidth),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: DarbSpace.lg),
@@ -137,9 +143,13 @@ class _Stop extends StatelessWidget {
                           name ?? emptyText,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium!.copyWith(
-                            color: name == null ? c.inkMuted : c.ink,
-                          ),
+                          // Weight tells a name from an empty place.
+                          style: name == null
+                              ? text.titleLarge!.copyWith(
+                                  color: c.inkMuted,
+                                  fontWeight: FontWeight.w400,
+                                )
+                              : text.titleLarge,
                         ),
                       ],
                     ),
