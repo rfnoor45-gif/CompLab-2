@@ -84,7 +84,7 @@ class DarbRow extends StatelessWidget {
         ),
         if (value != null && !stacked) ...[
           const SizedBox(width: DarbSpace.lg),
-          Flexible(
+          Expanded(
             child: Text(
               value!,
               textAlign: TextAlign.end,

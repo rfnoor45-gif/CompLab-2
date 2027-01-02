@@ -97,7 +97,7 @@ not part of release builds; a test makes sure nothing imports it.
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | No issues |
-| `flutter test` | 93 passed, 0 failed |
+| `flutter test` | 94 passed, 0 failed |
 | Arabic RTL and English LTR | Every screen, in tests and by eye |
 | Dark and light | Every screen, in tests and by eye |
 | All navigation destinations | Tested, including back and rotation |

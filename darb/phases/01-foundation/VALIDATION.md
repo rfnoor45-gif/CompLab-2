@@ -9,7 +9,7 @@ Toolchain: Flutter 3.50.4, Dart 3.14.4, Android SDK 36, on Linux.
 | Check | Result |
 | --- | --- |
 | `flutter analyze` (strict casts, inference and raw types) | No issues |
-| `flutter test` | 93 passed, 0 failed |
+| `flutter test` | 94 passed, 0 failed |
 | Android debug build (arm64) | Built |
 | Android release build (arm64 and x64) | Built, 37.4 MB for both architectures together |
 | Release build on an Android 11 emulator | Launched; no crash |

@@ -1,6 +1,9 @@
 import 'package:darb/app/router/app_router.dart';
 import 'package:darb/app/theme/darb_colors.dart';
+import 'package:darb/app/theme/darb_tokens.dart';
+import 'package:darb/core/constants/app_info.dart';
 import 'package:darb/core/services/key_value_store.dart';
+import 'package:darb/shared/widgets/darb_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,6 +143,18 @@ void main() {
 
     // The choice survives a restart.
     expect(testDependencies(store: store).settings.keepsRecent, isFalse);
+  });
+
+  testWidgets('a fact in a row sits at its end', (tester) async {
+    await tester.pumpDarb(location: AppRoutes.profile);
+    await tester.scrollUntilVisible(find.text('Version'), 200);
+    final row = tester.getRect(
+      find.ancestor(of: find.text('Version'), matching: find.byType(DarbRow)),
+    );
+    expect(
+      tester.getRect(find.text(AppInfo.version)).right,
+      row.right - DarbSpace.lg,
+    );
   });
 
   testWidgets('licences open and close', (tester) async {
