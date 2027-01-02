@@ -19,8 +19,8 @@ Toolchain: Flutter 3.50.4, Dart 3.14.4, Android SDK 36, on Linux.
 On the emulator, the final production build ran on cleared data, in English and light: the
 sheet was lowered and raised, a place was typed and became the destination, every section
 was opened, and the place was still among the recent ones after the app was stopped and
-reopened. An earlier build of this redesign ran the same way in Arabic and dark, over the
-data of the previous version. The emulator had no hardware acceleration and showed no
+reopened. An earlier build of this redesign did the same in Arabic and dark, over the data
+of the previous version, but there only home and search were opened. The emulator had no hardware acceleration and showed no
 on-screen keyboard, so it says nothing about speed or about the layout above a keyboard.
 
 All screens were also reviewed by eye in a browser build: both languages and themes,
