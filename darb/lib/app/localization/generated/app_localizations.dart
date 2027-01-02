@@ -173,59 +173,131 @@ abstract class AppLocalizations {
   /// **'Where to?'**
   String get searchOpen;
 
-  /// No description provided for @mapPendingTitle.
+  /// Short label on the map workspace until the map engine is integrated.
   ///
   /// In en, this message translates to:
-  /// **'Map not connected yet'**
-  String get mapPendingTitle;
+  /// **'Live map arrives in Phase 02'**
+  String get mapStatus;
 
-  /// Shown on the map workspace until the map engine is integrated.
+  /// Spoken description of the map workspace.
   ///
   /// In en, this message translates to:
-  /// **'Phase 02 adds the live map of Iraq here, drawn from OpenStreetMap data.'**
-  String get mapPendingBody;
+  /// **'Map workspace centred on Baghdad. The live map arrives in Phase 02.'**
+  String get mapWorkspace;
 
-  /// No description provided for @homeNoDestination.
+  /// No description provided for @mapCity.
   ///
   /// In en, this message translates to:
-  /// **'No destination yet'**
-  String get homeNoDestination;
+  /// **'Baghdad'**
+  String get mapCity;
 
-  /// No description provided for @homeDestination.
+  /// No description provided for @mapDistance.
   ///
   /// In en, this message translates to:
-  /// **'Destination'**
-  String get homeDestination;
+  /// **'{km} km'**
+  String mapDistance(int km);
 
-  /// No description provided for @homePlanTrip.
+  /// No description provided for @mapOptions.
   ///
   /// In en, this message translates to:
-  /// **'Plan a trip'**
-  String get homePlanTrip;
+  /// **'Map options'**
+  String get mapOptions;
+
+  /// No description provided for @mapAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get mapAppearance;
+
+  /// No description provided for @mapDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live map'**
+  String get mapDataTitle;
+
+  /// No description provided for @mapDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 02 loads real OpenStreetMap data for Iraq here. Until then you see the coordinate grid around Baghdad, drawn to scale.'**
+  String get mapDataBody;
+
+  /// No description provided for @mapExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more map'**
+  String get mapExpand;
+
+  /// No description provided for @mapCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Show search and trip'**
+  String get mapCollapse;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @locationOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location isn\'t available yet'**
+  String get locationOffTitle;
+
+  /// No description provided for @locationOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.'**
+  String get locationOffBody;
+
+  /// No description provided for @homePlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your trip'**
+  String get homePlanTitle;
+
+  /// No description provided for @homePlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination to begin'**
+  String get homePlanBody;
+
+  /// No description provided for @homePlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get homePlanAction;
 
   /// No description provided for @homeOpenTrip.
   ///
   /// In en, this message translates to:
-  /// **'Open trip'**
+  /// **'Open'**
   String get homeOpenTrip;
 
-  /// No description provided for @searchTitleDestination.
+  /// No description provided for @homeOpenTripLabel.
   ///
   /// In en, this message translates to:
-  /// **'Destination'**
-  String get searchTitleDestination;
+  /// **'Open trip'**
+  String get homeOpenTripLabel;
 
-  /// No description provided for @searchTitleOrigin.
+  /// No description provided for @homeFromUnset.
   ///
   /// In en, this message translates to:
-  /// **'Starting point'**
-  String get searchTitleOrigin;
+  /// **'Starting point not set'**
+  String get homeFromUnset;
 
-  /// No description provided for @searchHint.
+  /// No description provided for @searchHintDestination.
   ///
   /// In en, this message translates to:
-  /// **'Place, street or landmark'**
-  String get searchHint;
+  /// **'Search for a destination'**
+  String get searchHintDestination;
+
+  /// No description provided for @searchHintOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a starting point'**
+  String get searchHintOrigin;
 
   /// No description provided for @searchClear.
   ///
@@ -236,43 +308,55 @@ abstract class AppLocalizations {
   /// No description provided for @searchUseAsDestination.
   ///
   /// In en, this message translates to:
-  /// **'Set “{query}” as destination'**
-  String searchUseAsDestination(String query);
+  /// **'Use as destination'**
+  String get searchUseAsDestination;
 
   /// No description provided for @searchUseAsOrigin.
   ///
   /// In en, this message translates to:
-  /// **'Start from “{query}”'**
-  String searchUseAsOrigin(String query);
+  /// **'Use as starting point'**
+  String get searchUseAsOrigin;
 
   /// No description provided for @searchPending.
   ///
   /// In en, this message translates to:
-  /// **'Place search arrives in Phase 03. Until then, DARB keeps the name exactly as you type it and can\'t locate it.'**
+  /// **'Place search arrives in Phase 03. Until then DARB keeps the name you type, without a location.'**
   String get searchPending;
 
-  /// No description provided for @searchRecent.
+  /// No description provided for @recentTitle.
   ///
   /// In en, this message translates to:
   /// **'Recent'**
-  String get searchRecent;
+  String get recentTitle;
 
-  /// No description provided for @searchRecentEmpty.
+  /// No description provided for @recentEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Names you enter will be listed here.'**
-  String get searchRecentEmpty;
+  /// **'No recent places'**
+  String get recentEmptyTitle;
 
-  /// No description provided for @searchRemoveRecent.
+  /// No description provided for @recentEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Remove “{query}” from recent'**
-  String searchRemoveRecent(String query);
+  /// **'Places you enter will appear here.'**
+  String get recentEmptyBody;
+
+  /// No description provided for @recentOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving recent places is turned off in your profile.'**
+  String get recentOffBody;
+
+  /// No description provided for @recentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from recent'**
+  String recentRemove(String name);
 
   /// No description provided for @tripTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trip'**
+  /// **'Your trip'**
   String get tripTitle;
 
   /// No description provided for @tripFrom.
@@ -287,17 +371,17 @@ abstract class AppLocalizations {
   /// **'To'**
   String get tripTo;
 
-  /// No description provided for @tripSetOrigin.
+  /// No description provided for @tripOriginEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Set starting point'**
-  String get tripSetOrigin;
+  /// **'Choose a starting point'**
+  String get tripOriginEmpty;
 
-  /// No description provided for @tripSetDestination.
+  /// No description provided for @tripDestinationEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Set destination'**
-  String get tripSetDestination;
+  /// **'Choose a destination'**
+  String get tripDestinationEmpty;
 
   /// No description provided for @tripSwap.
   ///
@@ -308,25 +392,43 @@ abstract class AppLocalizations {
   /// No description provided for @tripClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear trip'**
+  /// **'Clear'**
   String get tripClear;
 
-  /// No description provided for @tripPendingTitle.
+  /// No description provided for @tripClearLabel.
   ///
   /// In en, this message translates to:
-  /// **'Routes aren\'t calculated yet'**
-  String get tripPendingTitle;
+  /// **'Clear trip'**
+  String get tripClearLabel;
 
-  /// No description provided for @tripPendingBody.
+  /// No description provided for @tripPlanRoute.
   ///
   /// In en, this message translates to:
-  /// **'Phase 04 adds route calculation and turn-by-turn directions for the trip you set here.'**
-  String get tripPendingBody;
+  /// **'Plan route'**
+  String get tripPlanRoute;
+
+  /// No description provided for @tripPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Route calculation arrives in Phase 04.'**
+  String get tripPending;
+
+  /// No description provided for @tripReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip is ready'**
+  String get tripReadyTitle;
+
+  /// No description provided for @tripReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.'**
+  String get tripReadyBody;
 
   /// No description provided for @reportsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reports'**
+  /// **'Road reports'**
   String get reportsTitle;
 
   /// No description provided for @reportsPendingTitle.
@@ -338,13 +440,13 @@ abstract class AppLocalizations {
   /// No description provided for @reportsPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'Phase 07 lets drivers send and confirm reports. There are no reports to show until then.'**
+  /// **'Reports arrive in Phase 07.'**
   String get reportsPendingBody;
 
   /// No description provided for @reportsPlanned.
   ///
   /// In en, this message translates to:
-  /// **'What drivers will report'**
+  /// **'What you\'ll be able to report'**
   String get reportsPlanned;
 
   /// No description provided for @reportTraffic.
@@ -368,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportAccidentBody.
   ///
   /// In en, this message translates to:
-  /// **'A collision or a stopped vehicle on the road'**
+  /// **'A crash or a stopped vehicle'**
   String get reportAccidentBody;
 
   /// No description provided for @reportHazard.
@@ -380,7 +482,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportHazardBody.
   ///
   /// In en, this message translates to:
-  /// **'Potholes, flooding, debris'**
+  /// **'Potholes, flooding or debris'**
   String get reportHazardBody;
 
   /// No description provided for @reportClosure.
@@ -401,23 +503,29 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profileTitle;
 
-  /// No description provided for @profileAccount.
+  /// No description provided for @profileGuest.
   ///
   /// In en, this message translates to:
-  /// **'Account'**
-  String get profileAccount;
+  /// **'Guest'**
+  String get profileGuest;
 
-  /// No description provided for @profileAccountTitle.
+  /// No description provided for @profileGuestBody.
   ///
   /// In en, this message translates to:
-  /// **'You\'re using DARB without an account'**
-  String get profileAccountTitle;
+  /// **'You\'re using DARB without an account. Accounts arrive in Phase 06.'**
+  String get profileGuestBody;
 
-  /// No description provided for @profileAccountBody.
+  /// No description provided for @settingsPreferences.
   ///
   /// In en, this message translates to:
-  /// **'Your settings stay on this device. Accounts arrive in Phase 06.'**
-  String get profileAccountBody;
+  /// **'Preferences'**
+  String get settingsPreferences;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
 
   /// No description provided for @settingsTheme.
   ///
@@ -428,7 +536,7 @@ abstract class AppLocalizations {
   /// Follow the device setting.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'Auto'**
   String get settingsSystem;
 
   /// No description provided for @settingsLight.
@@ -443,40 +551,58 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get settingsDark;
 
-  /// No description provided for @settingsLanguage.
+  /// No description provided for @settingsPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Language'**
-  String get settingsLanguage;
+  /// **'Privacy'**
+  String get settingsPrivacy;
 
-  /// No description provided for @settingsData.
+  /// No description provided for @settingsKeepRecent.
   ///
   /// In en, this message translates to:
-  /// **'Stored on this device'**
-  String get settingsData;
+  /// **'Save recent places'**
+  String get settingsKeepRecent;
+
+  /// No description provided for @settingsKeepRecentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To choose them quickly next time'**
+  String get settingsKeepRecentBody;
 
   /// No description provided for @settingsClearRecent.
   ///
   /// In en, this message translates to:
-  /// **'Clear recent searches'**
+  /// **'Clear recent places'**
   String get settingsClearRecent;
 
   /// No description provided for @settingsRecentCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Nothing stored} one{1 name stored} other{{count} names stored}}'**
+  /// **'{count, plural, =0{Nothing saved} one{1 place saved} other{{count} places saved}}'**
   String settingsRecentCount(int count);
+
+  /// No description provided for @privacyNoCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'DARB doesn\'t collect your data'**
+  String get privacyNoCollection;
+
+  /// No description provided for @privacyNoCollectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version doesn\'t use your location or connect to a server.'**
+  String get privacyNoCollectionBody;
 
   /// No description provided for @clearRecentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear recent searches?'**
+  /// **'Clear recent places?'**
   String get clearRecentTitle;
 
   /// No description provided for @clearRecentBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes the names saved on this device. You can\'t undo it.'**
+  /// **'This removes the places saved on this device. You can\'t undo it.'**
   String get clearRecentBody;
 
   /// No description provided for @clearRecentConfirm.
@@ -488,7 +614,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:
-  /// **'About'**
+  /// **'About DARB'**
   String get settingsAbout;
 
   /// No description provided for @aboutVersion.

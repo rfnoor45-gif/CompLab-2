@@ -4,17 +4,166 @@ import '../../app/localization/localization.dart';
 import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import '../../shared/widgets/darb_button.dart';
-import '../../shared/widgets/darb_notice.dart';
+import '../../shared/widgets/darb_list.dart';
+import '../../shared/widgets/darb_message.dart';
+import '../../shared/widgets/darb_name.dart';
 import '../../shared/widgets/darb_page.dart';
+import '../../shared/widgets/darb_sheet.dart';
+import '../../shared/widgets/darb_status.dart';
+import '../../shared/widgets/darb_surface.dart';
+import '../../shared/widgets/route_line.dart';
+import '../search/recent_searches_controller.dart';
 import 'trip_draft_controller.dart';
 
 /// Where a trip is set up. Phase 04 adds routes below the two stops.
 class TripScreen extends StatelessWidget {
   const TripScreen({
     required this.trip,
+    required this.recent,
     required this.onPickOrigin,
     required this.onPickDestination,
     super.key,
+  });
+
+  final TripDraftController trip;
+  final RecentSearchesController recent;
+  final VoidCallback onPickOrigin;
+  final VoidCallback onPickDestination;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([trip, recent]),
+    builder: (context, _) {
+      final l10n = context.l10n;
+      return DarbPage(
+        title: l10n.tripTitle,
+        action: trip.isEmpty
+            ? null
+            : DarbButton.quiet(
+                label: l10n.tripClear,
+                spokenLabel: l10n.tripClearLabel,
+                onPressed: trip.clear,
+                compact: true,
+              ),
+        children: [
+          DarbSurface(
+            child: Padding(
+              padding: const EdgeInsets.all(DarbSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Stops(
+                    trip: trip,
+                    onPickOrigin: onPickOrigin,
+                    onPickDestination: onPickDestination,
+                  ),
+                  const SizedBox(height: DarbSpace.lg),
+                  _nextStep(context),
+                  if (_isComplete) ...[
+                    const SizedBox(height: DarbSpace.md),
+                    Text(
+                      l10n.tripPending,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          DarbSection(title: l10n.recentTitle, child: _recent(context)),
+        ],
+      );
+    },
+  );
+
+  bool get _isComplete => trip.origin != null && trip.destination != null;
+
+  /// One button that always names what comes next.
+  Widget _nextStep(BuildContext context) {
+    final l10n = context.l10n;
+    if (trip.destination == null) {
+      return DarbButton.primary(
+        label: l10n.tripDestinationEmpty,
+        onPressed: onPickDestination,
+      );
+    }
+    if (trip.origin == null) {
+      return DarbButton.primary(
+        label: l10n.tripOriginEmpty,
+        onPressed: onPickOrigin,
+      );
+    }
+    return DarbButton.primary(
+      label: l10n.tripPlanRoute,
+      icon: Icons.alt_route_rounded,
+      onPressed: () => _showReady(context),
+    );
+  }
+
+  /// Phase 04 replaces this sheet with the calculated routes.
+  Future<void> _showReady(BuildContext context) => showDarbSheet<void>(
+    context,
+    title: context.l10n.tripReadyTitle,
+    builder: (context) {
+      final l10n = context.l10n;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: DarbSpace.sm),
+          DarbGroup(
+            children: [
+              for (final (label, name) in [
+                (l10n.tripFrom, trip.origin!),
+                (l10n.tripTo, trip.destination!),
+              ])
+                _FullName(label: label, name: name),
+            ],
+          ),
+          const SizedBox(height: DarbSpace.lg),
+          DarbNotice(body: l10n.tripReadyBody),
+          const SizedBox(height: DarbSpace.lg),
+          DarbButton.secondary(
+            label: l10n.close,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _recent(BuildContext context) {
+    final l10n = context.l10n;
+    if (recent.items.isEmpty) {
+      return DarbEmptyState(
+        icon: Icons.history_rounded,
+        title: l10n.recentEmptyTitle,
+        body: recent.isAllowed ? l10n.recentEmptyBody : l10n.recentOffBody,
+      );
+    }
+    return DarbGroup(
+      children: [
+        for (final name in recent.items)
+          DarbRow(
+            leading: const DarbIconTile(icon: Icons.history_rounded),
+            title: name,
+            titleIsName: true,
+            onTap: () {
+              reportIfUnsaved(context, recent.add(name));
+              trip.setDestination(name);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// The two stops, the road between them, and the control that swaps them.
+class _Stops extends StatefulWidget {
+  const _Stops({
+    required this.trip,
+    required this.onPickOrigin,
+    required this.onPickDestination,
   });
 
   final TripDraftController trip;
@@ -22,140 +171,127 @@ class TripScreen extends StatelessWidget {
   final VoidCallback onPickDestination;
 
   @override
+  State<_Stops> createState() => _StopsState();
+}
+
+class _StopsState extends State<_Stops> {
+  int _halfTurns = 0;
+
+  void _swap() {
+    setState(() => _halfTurns++);
+    widget.trip.swap();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListenableBuilder(
-      listenable: trip,
-      builder: (context, _) => DarbPage(
-        title: l10n.tripTitle,
+    final trip = widget.trip;
+    final origin = _StopField(
+      label: l10n.tripFrom,
+      name: trip.origin,
+      emptyText: l10n.tripOriginEmpty,
+      onTap: widget.onPickOrigin,
+    );
+    final destination = _StopField(
+      label: l10n.tripTo,
+      name: trip.destination,
+      emptyText: l10n.tripDestinationEmpty,
+      onTap: widget.onPickDestination,
+    );
+    final swap = AnimatedRotation(
+      turns: _halfTurns / 2,
+      duration: context.motion(DarbMotion.standard),
+      curve: DarbMotion.curve,
+      child: DarbIconButton(
+        icon: Icons.swap_vert_rounded,
+        label: l10n.tripSwap,
+        onPressed: trip.isEmpty ? null : _swap,
+      ),
+    );
+
+    // Large text needs the full width, so the control moves between the stops.
+    if (context.stacksForText) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DarbSection(
-            child: Row(
+          origin,
+          Center(child: swap),
+          destination,
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        children: [
+          const RouteLine(),
+          const SizedBox(width: DarbSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Stop(
-                        label: l10n.tripFrom,
-                        name: trip.origin,
-                        emptyText: l10n.tripSetOrigin,
-                        isDestination: false,
-                        onTap: onPickOrigin,
-                      ),
-                      const Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: _Stop.railWidth,
-                        ),
-                        child: Divider(),
-                      ),
-                      _Stop(
-                        label: l10n.tripTo,
-                        name: trip.destination,
-                        emptyText: l10n.tripSetDestination,
-                        isDestination: true,
-                        onTap: onPickDestination,
-                      ),
-                    ],
-                  ),
-                ),
-                DarbIconButton(
-                  icon: Icons.swap_vert_sharp,
-                  label: l10n.tripSwap,
-                  onPressed: trip.isEmpty ? null : trip.swap,
-                  alignment: AlignmentDirectional.centerEnd,
-                ),
+                // Equal heights, so that the road meets the middle of each.
+                Expanded(child: origin),
+                const SizedBox(height: DarbSpace.sm),
+                Expanded(child: destination),
               ],
             ),
           ),
-          DarbSection(
-            child: DarbNotice(
-              phase: 4,
-              title: l10n.tripPendingTitle,
-              body: l10n.tripPendingBody,
-            ),
-          ),
-          if (trip.destination == null)
-            DarbButton.sign(
-              label: l10n.tripSetDestination,
-              onPressed: onPickDestination,
-            ),
-          if (!trip.isEmpty)
-            DarbButton.quiet(label: l10n.tripClear, onPressed: trip.clear),
+          const SizedBox(width: DarbSpace.xs),
+          swap,
         ],
       ),
     );
   }
 }
 
-/// One end of the trip, with its stretch of the line that joins both.
-class _Stop extends StatelessWidget {
-  const _Stop({
+class _StopField extends StatelessWidget {
+  const _StopField({
     required this.label,
     required this.name,
     required this.emptyText,
-    required this.isDestination,
     required this.onTap,
   });
-
-  /// The line stands on the page margin, and the text beside it.
-  static const double _lineWidth = 12;
-  static const double railWidth = _lineWidth + DarbSpace.lg;
 
   final String label;
   final String? name;
   final String emptyText;
-  final bool isDestination;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: InkWell(
-          onTap: onTap,
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                SizedBox(
-                  width: _lineWidth,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _StopPainter(
-                      line: c.ink,
-                      node: isDestination ? c.accent : c.ink,
-                      isDestination: isDestination,
-                    ),
-                  ),
+        child: DarbSurface(
+          colour: context.colors.field,
+          radius: DarbRadius.md,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DarbSpace.md,
+                  vertical: DarbSpace.sm,
                 ),
-                const SizedBox(width: railWidth - _lineWidth),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: DarbSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: text.labelMedium),
-                        Text(
-                          name ?? emptyText,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          // Weight tells a name from an empty place.
-                          style: name == null
-                              ? text.titleLarge!.copyWith(
-                                  color: c.inkMuted,
-                                  fontWeight: FontWeight.w400,
-                                )
-                              : text.titleLarge,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(label, style: text.labelSmall),
+                    if (name == null)
+                      Text(
+                        emptyText,
+                        style: text.bodyLarge!.copyWith(
+                          color: context.colors.inkMuted,
                         ),
-                      ],
-                    ),
-                  ),
+                      )
+                    else
+                      DarbName(name!, style: text.titleMedium),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -164,57 +300,30 @@ class _Stop extends StatelessWidget {
   }
 }
 
-class _StopPainter extends CustomPainter {
-  const _StopPainter({
-    required this.line,
-    required this.node,
-    required this.isDestination,
-  });
+/// A stop with its name in full, however long.
+class _FullName extends StatelessWidget {
+  const _FullName({required this.label, required this.name});
 
-  static const double _radius = 6;
-
-  final Color line;
-  final Color node;
-  final bool isDestination;
+  final String label;
+  final String name;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final centre = size.center(Offset.zero);
-    final stroke = Paint()
-      ..color = line
-      ..strokeWidth = 2;
-    if (isDestination) {
-      canvas
-        ..drawLine(
-          Offset(centre.dx, -DarbSize.hairline),
-          centre.translate(0, -_radius),
-          stroke,
-        )
-        ..drawRect(
-          Rect.fromCircle(center: centre, radius: _radius),
-          Paint()..color = node,
-        );
-    } else {
-      canvas
-        ..drawLine(
-          centre.translate(0, _radius),
-          Offset(centre.dx, size.height),
-          stroke,
-        )
-        ..drawCircle(
-          centre,
-          _radius - 1,
-          Paint()
-            ..color = node
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-    }
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: ColoredBox(
+        color: context.colors.field,
+        child: Padding(
+          padding: const EdgeInsets.all(DarbSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(label, style: text.labelSmall),
+              DarbName(name, maxLines: 12, style: text.titleSmall),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_StopPainter oldDelegate) =>
-      oldDelegate.line != line ||
-      oldDelegate.node != node ||
-      oldDelegate.isDestination != isDestination;
 }

@@ -50,63 +50,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchOpen => 'إلى أين؟';
 
   @override
-  String get mapPendingTitle => 'الخريطة غير متصلة بعد';
+  String get mapStatus => 'الخريطة الحية في المرحلة 02';
 
   @override
-  String get mapPendingBody =>
-      'في المرحلة 02 تظهر هنا خريطة العراق الحية من بيانات OpenStreetMap.';
+  String get mapWorkspace =>
+      'مساحة الخريطة متمركزة على بغداد. تصل الخريطة الحية في المرحلة 02.';
 
   @override
-  String get homeNoDestination => 'لم تحدد وجهة بعد';
+  String get mapCity => 'بغداد';
 
   @override
-  String get homeDestination => 'الوجهة';
+  String mapDistance(int km) {
+    return '$km كم';
+  }
 
   @override
-  String get homePlanTrip => 'خطط لرحلة';
+  String get mapOptions => 'خيارات الخريطة';
 
   @override
-  String get homeOpenTrip => 'افتح الرحلة';
+  String get mapAppearance => 'المظهر';
 
   @override
-  String get searchTitleDestination => 'الوجهة';
+  String get mapDataTitle => 'الخريطة الحية';
 
   @override
-  String get searchTitleOrigin => 'نقطة الانطلاق';
+  String get mapDataBody =>
+      'تعرض المرحلة 02 هنا بيانات OpenStreetMap الحقيقية للعراق. حتى ذلك الحين ترى شبكة الإحداثيات حول بغداد بمقياسها الصحيح.';
 
   @override
-  String get searchHint => 'مكان أو شارع أو معلم';
+  String get mapExpand => 'توسيع الخريطة';
+
+  @override
+  String get mapCollapse => 'إظهار البحث والرحلة';
+
+  @override
+  String get myLocation => 'موقعي';
+
+  @override
+  String get locationOffTitle => 'الموقع غير متاح بعد';
+
+  @override
+  String get locationOffBody =>
+      'سيطلب درب إذن استخدام موقعك عند وصول الخريطة الحية في المرحلة 02. اكتب الآن المكان الذي تنطلق منه.';
+
+  @override
+  String get homePlanTitle => 'خطط لرحلتك';
+
+  @override
+  String get homePlanBody => 'اختر وجهة للبدء';
+
+  @override
+  String get homePlanAction => 'خطط';
+
+  @override
+  String get homeOpenTrip => 'افتح';
+
+  @override
+  String get homeOpenTripLabel => 'افتح الرحلة';
+
+  @override
+  String get homeFromUnset => 'لم تحدد نقطة الانطلاق';
+
+  @override
+  String get searchHintDestination => 'ابحث عن وجهة';
+
+  @override
+  String get searchHintOrigin => 'ابحث عن نقطة انطلاق';
 
   @override
   String get searchClear => 'مسح النص';
 
   @override
-  String searchUseAsDestination(String query) {
-    return 'اجعل «$query» وجهتك';
-  }
+  String get searchUseAsDestination => 'اجعله الوجهة';
 
   @override
-  String searchUseAsOrigin(String query) {
-    return 'انطلق من «$query»';
-  }
+  String get searchUseAsOrigin => 'اجعله نقطة الانطلاق';
 
   @override
   String get searchPending =>
-      'البحث عن الأماكن يصل في المرحلة 03. حتى ذلك الحين يحفظ درب الاسم كما تكتبه ولا يستطيع تحديد موقعه.';
+      'يصل البحث عن الأماكن في المرحلة 03. حتى ذلك الحين يحفظ درب الاسم الذي تكتبه من دون موقع.';
 
   @override
-  String get searchRecent => 'الأخيرة';
+  String get recentTitle => 'الأخيرة';
 
   @override
-  String get searchRecentEmpty => 'ستظهر هنا الأسماء التي تدخلها.';
+  String get recentEmptyTitle => 'لا توجد أماكن أخيرة';
 
   @override
-  String searchRemoveRecent(String query) {
-    return 'حذف «$query» من الأخيرة';
+  String get recentEmptyBody => 'ستظهر هنا الأماكن التي تدخلها.';
+
+  @override
+  String get recentOffBody => 'أوقفت حفظ الأماكن الأخيرة من صفحة حسابي.';
+
+  @override
+  String recentRemove(String name) {
+    return 'حذف $name من الأخيرة';
   }
 
   @override
-  String get tripTitle => 'الرحلة';
+  String get tripTitle => 'رحلتك';
 
   @override
   String get tripFrom => 'من';
@@ -115,36 +157,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripTo => 'إلى';
 
   @override
-  String get tripSetOrigin => 'حدد نقطة الانطلاق';
+  String get tripOriginEmpty => 'اختر نقطة الانطلاق';
 
   @override
-  String get tripSetDestination => 'حدد الوجهة';
+  String get tripDestinationEmpty => 'اختر الوجهة';
 
   @override
   String get tripSwap => 'تبديل الانطلاق والوجهة';
 
   @override
-  String get tripClear => 'مسح الرحلة';
+  String get tripClear => 'مسح';
 
   @override
-  String get tripPendingTitle => 'حساب الطرق غير متاح بعد';
+  String get tripClearLabel => 'مسح الرحلة';
 
   @override
-  String get tripPendingBody =>
-      'تضيف المرحلة 04 حساب الطريق والإرشاد خطوة بخطوة للرحلة التي تحددها هنا.';
+  String get tripPlanRoute => 'خطط الطريق';
 
   @override
-  String get reportsTitle => 'البلاغات';
+  String get tripPending => 'يصل حساب الطريق في المرحلة 04.';
+
+  @override
+  String get tripReadyTitle => 'رحلتك جاهزة';
+
+  @override
+  String get tripReadyBody =>
+      'لا يستطيع درب حساب الطريق بعد. تضيف المرحلة 04 الطرق وبدائلها والإرشاد خطوة بخطوة.';
+
+  @override
+  String get reportsTitle => 'بلاغات الطريق';
 
   @override
   String get reportsPendingTitle => 'الإبلاغ غير متاح بعد';
 
   @override
-  String get reportsPendingBody =>
-      'تتيح المرحلة 07 للسائقين إرسال البلاغات وتأكيدها. لا توجد بلاغات لعرضها حتى ذلك الحين.';
+  String get reportsPendingBody => 'يصل إرسال البلاغات وعرضها في المرحلة 07.';
 
   @override
-  String get reportsPlanned => 'ما سيبلّغ عنه السائقون';
+  String get reportsPlanned => 'ما ستتمكن من الإبلاغ عنه';
 
   @override
   String get reportTraffic => 'ازدحام';
@@ -156,7 +206,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportAccident => 'حادث';
 
   @override
-  String get reportAccidentBody => 'تصادم أو مركبة متوقفة على الطريق';
+  String get reportAccidentBody => 'تصادم أو مركبة متوقفة';
 
   @override
   String get reportHazard => 'خطر';
@@ -165,7 +215,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportHazardBody => 'حفر أو مياه أو عوائق';
 
   @override
-  String get reportClosure => 'إغلاق طريق';
+  String get reportClosure => 'إغلاق';
 
   @override
   String get reportClosureBody => 'طريق أو جسر أو مسار لا يمكن عبوره';
@@ -174,20 +224,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileTitle => 'حسابي';
 
   @override
-  String get profileAccount => 'الحساب';
+  String get profileGuest => 'زائر';
 
   @override
-  String get profileAccountTitle => 'تستخدم درب من دون حساب';
+  String get profileGuestBody =>
+      'تستخدم درب من دون حساب. تصل الحسابات في المرحلة 06.';
 
   @override
-  String get profileAccountBody =>
-      'تبقى إعداداتك على هذا الجهاز. تصل الحسابات في المرحلة 06.';
+  String get settingsPreferences => 'التفضيلات';
+
+  @override
+  String get settingsLanguage => 'اللغة';
 
   @override
   String get settingsTheme => 'المظهر';
 
   @override
-  String get settingsSystem => 'النظام';
+  String get settingsSystem => 'تلقائي';
 
   @override
   String get settingsLight => 'فاتح';
@@ -196,41 +249,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDark => 'داكن';
 
   @override
-  String get settingsLanguage => 'اللغة';
+  String get settingsPrivacy => 'الخصوصية';
 
   @override
-  String get settingsData => 'المحفوظ على هذا الجهاز';
+  String get settingsKeepRecent => 'حفظ الأماكن الأخيرة';
 
   @override
-  String get settingsClearRecent => 'مسح عمليات البحث الأخيرة';
+  String get settingsKeepRecentBody => 'لتختارها بسرعة لاحقًا';
+
+  @override
+  String get settingsClearRecent => 'مسح الأماكن الأخيرة';
 
   @override
   String settingsRecentCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count اسم محفوظ',
-      many: '$count اسمًا محفوظًا',
-      few: '$count أسماء محفوظة',
-      two: 'اسمان محفوظان',
-      one: 'اسم واحد محفوظ',
+      other: '$count مكان محفوظ',
+      many: '$count مكانًا محفوظًا',
+      few: '$count أماكن محفوظة',
+      two: 'مكانان محفوظان',
+      one: 'مكان واحد محفوظ',
       zero: 'لا شيء محفوظ',
     );
     return '$_temp0';
   }
 
   @override
-  String get clearRecentTitle => 'مسح عمليات البحث الأخيرة؟';
+  String get privacyNoCollection => 'لا يجمع درب بياناتك';
+
+  @override
+  String get privacyNoCollectionBody =>
+      'لا تستخدم هذه النسخة موقعك ولا تتصل بأي خادم.';
+
+  @override
+  String get clearRecentTitle => 'مسح الأماكن الأخيرة؟';
 
   @override
   String get clearRecentBody =>
-      'سيُحذف ما حُفظ من أسماء على هذا الجهاز، ولا يمكن التراجع.';
+      'ستُحذف الأماكن المحفوظة على هذا الجهاز، ولا يمكن التراجع.';
 
   @override
   String get clearRecentConfirm => 'مسح';
 
   @override
-  String get settingsAbout => 'حول التطبيق';
+  String get settingsAbout => 'حول درب';
 
   @override
   String get aboutVersion => 'الإصدار';

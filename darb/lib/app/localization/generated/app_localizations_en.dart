@@ -50,63 +50,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchOpen => 'Where to?';
 
   @override
-  String get mapPendingTitle => 'Map not connected yet';
+  String get mapStatus => 'Live map arrives in Phase 02';
 
   @override
-  String get mapPendingBody =>
-      'Phase 02 adds the live map of Iraq here, drawn from OpenStreetMap data.';
+  String get mapWorkspace =>
+      'Map workspace centred on Baghdad. The live map arrives in Phase 02.';
 
   @override
-  String get homeNoDestination => 'No destination yet';
+  String get mapCity => 'Baghdad';
 
   @override
-  String get homeDestination => 'Destination';
+  String mapDistance(int km) {
+    return '$km km';
+  }
 
   @override
-  String get homePlanTrip => 'Plan a trip';
+  String get mapOptions => 'Map options';
 
   @override
-  String get homeOpenTrip => 'Open trip';
+  String get mapAppearance => 'Appearance';
 
   @override
-  String get searchTitleDestination => 'Destination';
+  String get mapDataTitle => 'Live map';
 
   @override
-  String get searchTitleOrigin => 'Starting point';
+  String get mapDataBody =>
+      'Phase 02 loads real OpenStreetMap data for Iraq here. Until then you see the coordinate grid around Baghdad, drawn to scale.';
 
   @override
-  String get searchHint => 'Place, street or landmark';
+  String get mapExpand => 'Show more map';
+
+  @override
+  String get mapCollapse => 'Show search and trip';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String get locationOffTitle => 'Location isn\'t available yet';
+
+  @override
+  String get locationOffBody =>
+      'DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you\'re starting from.';
+
+  @override
+  String get homePlanTitle => 'Plan your trip';
+
+  @override
+  String get homePlanBody => 'Choose a destination to begin';
+
+  @override
+  String get homePlanAction => 'Plan';
+
+  @override
+  String get homeOpenTrip => 'Open';
+
+  @override
+  String get homeOpenTripLabel => 'Open trip';
+
+  @override
+  String get homeFromUnset => 'Starting point not set';
+
+  @override
+  String get searchHintDestination => 'Search for a destination';
+
+  @override
+  String get searchHintOrigin => 'Search for a starting point';
 
   @override
   String get searchClear => 'Clear text';
 
   @override
-  String searchUseAsDestination(String query) {
-    return 'Set “$query” as destination';
-  }
+  String get searchUseAsDestination => 'Use as destination';
 
   @override
-  String searchUseAsOrigin(String query) {
-    return 'Start from “$query”';
-  }
+  String get searchUseAsOrigin => 'Use as starting point';
 
   @override
   String get searchPending =>
-      'Place search arrives in Phase 03. Until then, DARB keeps the name exactly as you type it and can\'t locate it.';
+      'Place search arrives in Phase 03. Until then DARB keeps the name you type, without a location.';
 
   @override
-  String get searchRecent => 'Recent';
+  String get recentTitle => 'Recent';
 
   @override
-  String get searchRecentEmpty => 'Names you enter will be listed here.';
+  String get recentEmptyTitle => 'No recent places';
 
   @override
-  String searchRemoveRecent(String query) {
-    return 'Remove “$query” from recent';
+  String get recentEmptyBody => 'Places you enter will appear here.';
+
+  @override
+  String get recentOffBody =>
+      'Saving recent places is turned off in your profile.';
+
+  @override
+  String recentRemove(String name) {
+    return 'Remove $name from recent';
   }
 
   @override
-  String get tripTitle => 'Trip';
+  String get tripTitle => 'Your trip';
 
   @override
   String get tripFrom => 'From';
@@ -115,36 +158,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripTo => 'To';
 
   @override
-  String get tripSetOrigin => 'Set starting point';
+  String get tripOriginEmpty => 'Choose a starting point';
 
   @override
-  String get tripSetDestination => 'Set destination';
+  String get tripDestinationEmpty => 'Choose a destination';
 
   @override
   String get tripSwap => 'Swap start and destination';
 
   @override
-  String get tripClear => 'Clear trip';
+  String get tripClear => 'Clear';
 
   @override
-  String get tripPendingTitle => 'Routes aren\'t calculated yet';
+  String get tripClearLabel => 'Clear trip';
 
   @override
-  String get tripPendingBody =>
-      'Phase 04 adds route calculation and turn-by-turn directions for the trip you set here.';
+  String get tripPlanRoute => 'Plan route';
 
   @override
-  String get reportsTitle => 'Reports';
+  String get tripPending => 'Route calculation arrives in Phase 04.';
+
+  @override
+  String get tripReadyTitle => 'Your trip is ready';
+
+  @override
+  String get tripReadyBody =>
+      'DARB can\'t calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.';
+
+  @override
+  String get reportsTitle => 'Road reports';
 
   @override
   String get reportsPendingTitle => 'Reporting isn\'t open yet';
 
   @override
-  String get reportsPendingBody =>
-      'Phase 07 lets drivers send and confirm reports. There are no reports to show until then.';
+  String get reportsPendingBody => 'Reports arrive in Phase 07.';
 
   @override
-  String get reportsPlanned => 'What drivers will report';
+  String get reportsPlanned => 'What you\'ll be able to report';
 
   @override
   String get reportTraffic => 'Traffic';
@@ -156,14 +207,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAccident => 'Accident';
 
   @override
-  String get reportAccidentBody =>
-      'A collision or a stopped vehicle on the road';
+  String get reportAccidentBody => 'A crash or a stopped vehicle';
 
   @override
   String get reportHazard => 'Hazard';
 
   @override
-  String get reportHazardBody => 'Potholes, flooding, debris';
+  String get reportHazardBody => 'Potholes, flooding or debris';
 
   @override
   String get reportClosure => 'Closure';
@@ -175,20 +225,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTitle => 'Profile';
 
   @override
-  String get profileAccount => 'Account';
+  String get profileGuest => 'Guest';
 
   @override
-  String get profileAccountTitle => 'You\'re using DARB without an account';
+  String get profileGuestBody =>
+      'You\'re using DARB without an account. Accounts arrive in Phase 06.';
 
   @override
-  String get profileAccountBody =>
-      'Your settings stay on this device. Accounts arrive in Phase 06.';
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsLanguage => 'Language';
 
   @override
   String get settingsTheme => 'Theme';
 
   @override
-  String get settingsSystem => 'System';
+  String get settingsSystem => 'Auto';
 
   @override
   String get settingsLight => 'Light';
@@ -197,38 +250,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDark => 'Dark';
 
   @override
-  String get settingsLanguage => 'Language';
+  String get settingsPrivacy => 'Privacy';
 
   @override
-  String get settingsData => 'Stored on this device';
+  String get settingsKeepRecent => 'Save recent places';
 
   @override
-  String get settingsClearRecent => 'Clear recent searches';
+  String get settingsKeepRecentBody => 'To choose them quickly next time';
+
+  @override
+  String get settingsClearRecent => 'Clear recent places';
 
   @override
   String settingsRecentCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count names stored',
-      one: '1 name stored',
-      zero: 'Nothing stored',
+      other: '$count places saved',
+      one: '1 place saved',
+      zero: 'Nothing saved',
     );
     return '$_temp0';
   }
 
   @override
-  String get clearRecentTitle => 'Clear recent searches?';
+  String get privacyNoCollection => 'DARB doesn\'t collect your data';
+
+  @override
+  String get privacyNoCollectionBody =>
+      'This version doesn\'t use your location or connect to a server.';
+
+  @override
+  String get clearRecentTitle => 'Clear recent places?';
 
   @override
   String get clearRecentBody =>
-      'This removes the names saved on this device. You can\'t undo it.';
+      'This removes the places saved on this device. You can\'t undo it.';
 
   @override
   String get clearRecentConfirm => 'Clear';
 
   @override
-  String get settingsAbout => 'About';
+  String get settingsAbout => 'About DARB';
 
   @override
   String get aboutVersion => 'Version';

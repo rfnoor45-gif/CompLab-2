@@ -26,10 +26,26 @@ class AppShell extends StatelessWidget {
       onSelected: _select,
       // In the order of the router's branches.
       destinations: [
-        (icon: Icons.explore_sharp, label: l10n.navMap),
-        (icon: Icons.route_sharp, label: l10n.navTrip),
-        (icon: Icons.campaign_sharp, label: l10n.navReports),
-        (icon: Icons.person_sharp, label: l10n.navProfile),
+        (
+          icon: Icons.map_outlined,
+          activeIcon: Icons.map_rounded,
+          label: l10n.navMap,
+        ),
+        (
+          icon: Icons.directions_outlined,
+          activeIcon: Icons.directions_rounded,
+          label: l10n.navTrip,
+        ),
+        (
+          icon: Icons.campaign_outlined,
+          activeIcon: Icons.campaign_rounded,
+          label: l10n.navReports,
+        ),
+        (
+          icon: Icons.person_outline_rounded,
+          activeIcon: Icons.person_rounded,
+          label: l10n.navProfile,
+        ),
       ],
     );
 
@@ -65,7 +81,8 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Keeps every visited section alive and fades the current one in.
+/// Keeps every visited section alive. The one being opened fades in and rises a
+/// few pixels into place.
 class ShellBranches extends StatefulWidget {
   const ShellBranches({required this.index, required this.children, super.key});
 
@@ -88,7 +105,7 @@ class _ShellBranchesState extends State<ShellBranches>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index != widget.index) {
       _controller
-        ..duration = context.motion(DarbMotion.quick)
+        ..duration = context.motion(DarbMotion.standard)
         ..forward(from: 0);
     }
   }
@@ -99,15 +116,26 @@ class _ShellBranchesState extends State<ShellBranches>
     super.dispose();
   }
 
+  late final Animation<double> _progress = CurvedAnimation(
+    parent: _controller,
+    curve: DarbMotion.curve,
+  );
+
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: _controller,
-    child: IndexedStack(
-      index: widget.index,
-      children: [
-        for (final (index, child) in widget.children.indexed)
-          TickerMode(enabled: index == widget.index, child: child),
-      ],
+    opacity: _progress,
+    child: SlideTransition(
+      position: Tween(
+        begin: const Offset(0, 0.012),
+        end: Offset.zero,
+      ).animate(_progress),
+      child: IndexedStack(
+        index: widget.index,
+        children: [
+          for (final (index, child) in widget.children.indexed)
+            TickerMode(enabled: index == widget.index, child: child),
+        ],
+      ),
     ),
   );
 }

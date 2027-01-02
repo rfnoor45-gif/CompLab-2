@@ -6,8 +6,9 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 
 1. Build only what the current phase covers.
 2. Every control that can be tapped does what it says. Something that isn't
-   ready is described in a `DarbNotice` with the number of its phase, not drawn as
-   a button. Remove the notice in the phase that delivers it.
+   ready is described in a `DarbNotice` that names its phase. Where people expect a
+   control, such as their location, it may explain and offer another way. Remove both
+   in the phase that delivers the feature.
 3. Never show invented places, routes, reports or traffic as real, including in
    screenshots.
 
@@ -16,6 +17,7 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 4. Dependencies point one way. **[checked]**
    - `core` imports nothing from the rest of the app.
    - `shared` imports no feature.
+   - Nothing imports `lib/dev`, so it never reaches a release build.
    - Features don't import the router, the shell or `AppDependencies`. The router
      passes each screen what it needs.
 5. Outside systems (map engine, storage, network) sit behind a small interface
@@ -34,8 +36,11 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
     exception: they are written in their own language.
 11. Touch targets are at least 48 px, every control has a spoken name, and text
     meets WCAG AA contrast. **[checked]**
-12. Layouts hold from 320 px wide and at double text size. **[checked]**
-13. Animations use `context.motion(...)`, so they respect reduced motion.
+12. Layouts hold from 320 px wide, at double text size and on the worst-case data in
+    `lib/dev/sample_places.dart`, and no word is cut in the middle. **[checked]**
+    Add a value there when you find one that breaks something.
+13. Text that people typed is shown with `DarbName`, and `isolated` inside sentences.
+    Animations use `context.motion(...)`, so they respect reduced motion.
 
 ## Code
 
@@ -58,14 +63,13 @@ Rules marked **[checked]** are enforced by a test or by the analyser.
 | `material_ui` | Flutter's Material library, now published outside the SDK. New Flutter projects depend on it by default. |
 | `go_router` | Maintained by the Flutter team. Provides deep links and separate history for each section, which are hard to get right by hand. |
 | `shared_preferences` | Maintained by the Flutter team. Stores theme, language and recent names. Hidden behind `KeyValueStore`. |
-| `intl` | Required by the localisation code that Flutter generates. Its version is chosen by `material_ui`. |
+| `intl` | Required by the localisation code that Flutter generates, and detects the direction of typed names. Its version is chosen by `material_ui`. |
 | `flutter_lints` (dev) | Flutter's standard lint set. |
 | `shared_preferences_platform_interface` (dev) | Provides the in-memory storage used to test `SharedPreferencesStore`. |
 
 Fonts are bundled rather than downloaded, so text looks right on the first start
-without a connection. IBM Plex Sans Arabic and IBM Plex Sans Condensed are under the
-SIL Open Font Licence; the licence texts ship with the app and appear on its licence
-page.
+without a connection. Vazirmatn and Figtree are under the SIL Open Font Licence; the
+licence texts ship with the app and appear on its licence page.
 
 ## Phases
 

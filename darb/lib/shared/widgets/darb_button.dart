@@ -2,39 +2,50 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
-import 'direction_sign_border.dart';
+import 'darb_surface.dart';
 
-enum _Kind { sign, outlined, quiet }
+enum _Kind { primary, secondary, quiet }
 
-/// Text buttons. Use at most one [DarbButton.sign] per screen: it marks the way
-/// forward, and two signs would point in two directions.
+/// Text buttons. Use at most one [DarbButton.primary] per screen: it is the one
+/// red surface, and it marks the way forward.
 class DarbButton extends StatelessWidget {
-  /// The primary action, shaped like a direction sign.
-  const DarbButton.sign({
-    required this.label,
-    required this.onPressed,
-    super.key,
-  }) : _kind = _Kind.sign,
-       icon = null;
-
-  /// A secondary action.
-  const DarbButton.outlined({
+  const DarbButton.primary({
     required this.label,
     required this.onPressed,
     this.icon,
+    this.compact = false,
+    this.spokenLabel,
     super.key,
-  }) : _kind = _Kind.outlined;
+  }) : _kind = _Kind.primary;
 
-  /// A tertiary action, such as cancel or clear.
+  /// Any other action.
+  const DarbButton.secondary({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.compact = false,
+    this.spokenLabel,
+    super.key,
+  }) : _kind = _Kind.secondary;
+
+  /// An action that should not draw attention, such as cancel or clear.
   const DarbButton.quiet({
     required this.label,
     required this.onPressed,
     this.icon,
+    this.compact = false,
+    this.spokenLabel,
     super.key,
   }) : _kind = _Kind.quiet;
 
   final String label;
+
+  /// For screen readers, when a short [label] relies on what is around it.
+  final String? spokenLabel;
   final IconData? icon;
+
+  /// Slightly lower, for a button that shares a line with text.
+  final bool compact;
 
   /// Null disables the button.
   final VoidCallback? onPressed;
@@ -43,44 +54,39 @@ class DarbButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final text = Theme.of(context).textTheme.labelLarge!;
-    final child = icon == null
-        ? Text(label)
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: DarbSize.iconSmall),
-              const SizedBox(width: DarbSpace.sm),
-              Flexible(child: Text(label)),
-            ],
-          );
+    final text = Theme.of(context).textTheme;
+    final (background, foreground) = switch (_kind) {
+      _Kind.primary => (c.accent, c.onAccent),
+      _Kind.secondary => (c.field, c.ink),
+      _Kind.quiet => (Colors.transparent, c.ink),
+    };
 
-    const rectangle = RoundedRectangleBorder();
-
-    ButtonStyle style({
-      required Color? background,
-      required Color foreground,
-      required OutlinedBorder shape,
-      BorderSide? side,
-      EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
-        horizontal: DarbSpace.lg,
-        vertical: DarbSpace.md,
+    final style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(
+        Size(64, compact ? DarbSize.touchCompact : DarbSize.touch),
       ),
-    }) => ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(64, DarbSize.touch)),
-      padding: WidgetStatePropertyAll(padding),
-      // Labels start where all other text starts.
-      alignment: AlignmentDirectional.centerStart,
-      textStyle: WidgetStatePropertyAll(text),
-      shape: WidgetStatePropertyAll(shape),
-      side: WidgetStatePropertyAll(side),
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(
+          horizontal: compact ? DarbSpace.lg : DarbSpace.xl,
+          vertical: DarbSpace.sm,
+        ),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        compact ? text.titleSmall : text.labelLarge,
+      ),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(DarbRadius.md)),
+        ),
+      ),
       elevation: const WidgetStatePropertyAll(0),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       animationDuration: DarbMotion.quick,
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled) && background != null
-            ? c.tint
-            : background ?? Colors.transparent,
+        (states) =>
+            states.contains(WidgetState.disabled) && _kind != _Kind.quiet
+            ? c.field
+            : background,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) =>
@@ -90,55 +96,47 @@ class DarbButton extends StatelessWidget {
         (states) =>
             states.contains(WidgetState.pressed) ||
                 states.contains(WidgetState.focused)
-            ? foreground.withValues(alpha: 0.16)
+            ? foreground.withValues(alpha: 0.12)
             : states.contains(WidgetState.hovered)
-            ? foreground.withValues(alpha: 0.08)
+            ? foreground.withValues(alpha: 0.06)
             : null,
       ),
     );
 
-    return switch (_kind) {
-      _Kind.sign => FilledButton(
+    return DarbPressable(
+      enabled: onPressed != null,
+      child: TextButton(
         onPressed: onPressed,
-        style: style(
-          background: c.accent,
-          foreground: c.onAccent,
-          shape: const DirectionSignBorder(),
-          padding: EdgeInsetsDirectional.fromSTEB(
-            DarbSpace.lg,
-            DarbSpace.md,
-            DarbSpace.lg + DirectionSignBorder.pointFor(DarbSize.touch),
-            DarbSpace.md,
-          ),
+        style: style,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: DarbSize.iconSmall),
+              const SizedBox(width: DarbSpace.sm),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                semanticsLabel: spokenLabel,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
         ),
-        child: child,
       ),
-      _Kind.outlined => OutlinedButton(
-        onPressed: onPressed,
-        style: style(
-          background: null,
-          foreground: c.ink,
-          shape: rectangle,
-          side: BorderSide(color: c.ink),
-        ),
-        child: child,
-      ),
-      _Kind.quiet => TextButton(
-        onPressed: onPressed,
-        style: style(background: null, foreground: c.ink, shape: rectangle),
-        child: child,
-      ),
-    };
+    );
   }
 }
 
-/// A square icon-only button. [label] is its tooltip and its spoken name.
+/// An icon-only button. [label] is its tooltip and its spoken name.
 class DarbIconButton extends StatelessWidget {
   const DarbIconButton({
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.alignment = Alignment.center,
+    this.filled = false,
     super.key,
   });
 
@@ -146,25 +144,68 @@ class DarbIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Where the icon sits in its touch area. At a page margin, put it on that
-  /// side so that it lines up with the text.
-  final AlignmentGeometry alignment;
+  /// Gives the button a fill of its own, for one that stands alone.
+  final bool filled;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onPressed,
-    tooltip: label,
-    icon: Icon(icon),
-    alignment: alignment,
-    padding: EdgeInsets.zero,
-    color: context.colors.ink,
-    disabledColor: context.colors.outline,
-    constraints: const BoxConstraints.tightFor(
-      width: DarbSize.touch,
-      height: DarbSize.touch,
+  Widget build(BuildContext context) => DarbPressable(
+    enabled: onPressed != null,
+    child: IconButton(
+      onPressed: onPressed,
+      tooltip: label,
+      icon: Icon(icon),
+      color: context.colors.ink,
+      disabledColor: context.colors.outline,
+      constraints: const BoxConstraints.tightFor(
+        width: DarbSize.touchCompact,
+        height: DarbSize.touchCompact,
+      ),
+      style: ButtonStyle(
+        backgroundColor: filled
+            ? WidgetStatePropertyAll(context.colors.field)
+            : null,
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(DarbRadius.md)),
+          ),
+        ),
+      ),
     ),
-    style: const ButtonStyle(
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+  );
+}
+
+typedef DarbMapControl = ({
+  IconData icon,
+  String label,
+  VoidCallback onPressed,
+});
+
+/// Controls that float over the map, joined where they belong together.
+class DarbMapControls extends StatelessWidget {
+  const DarbMapControls({
+    required this.controls,
+    this.axis = Axis.vertical,
+    super.key,
+  });
+
+  final List<DarbMapControl> controls;
+  final Axis axis;
+
+  @override
+  Widget build(BuildContext context) => DarbSurface(
+    elevation: DarbElevation.floating,
+    radius: DarbRadius.md,
+    child: Flex(
+      direction: axis,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final control in controls)
+          DarbIconButton(
+            icon: control.icon,
+            label: control.label,
+            onPressed: control.onPressed,
+          ),
+      ],
     ),
   );
 }

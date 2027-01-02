@@ -3,7 +3,7 @@
 An independent navigation platform for Iraq, built with Flutter for Android and
 iOS, in Arabic and English.
 
-**Status:** Phase 01 of 11, *Foundation*: COMPLETED — AWAITING HUMAN APPROVAL.
+**Status:** PHASE 01 — DESIGN REWORK COMPLETED, AWAITING HUMAN APPROVAL.
 There is no map, search, routing or reporting yet, and the app says so wherever
 one of them will appear.
 
@@ -24,6 +24,7 @@ flutter run --dart-define-from-file=config/development.json
 | Test | `flutter test` |
 | Android release build | `flutter build apk --release --dart-define-from-file=config/production.json` |
 | iOS release build (Mac) | `flutter build ipa --release --dart-define-from-file=config/production.json` |
+| Run on worst-case data | `flutter run -t lib/dev/break_ui.dart` |
 | Regenerate translations | `flutter gen-l10n` |
 | Regenerate launcher icons | `python3 tool/generate_brand_assets.py` (needs Pillow) |
 
@@ -35,3 +36,4 @@ flutter run --dart-define-from-file=config/development.json
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Development rules](docs/DEVELOPMENT_RULES.md)
 - [Phase 01 plan, deliverables and validation](phases/01-foundation/)
+- [Phase 01 design rework report](phases/01-foundation/DESIGN_REWORK_REPORT.md)

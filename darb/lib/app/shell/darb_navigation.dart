@@ -4,10 +4,10 @@ import '../localization/localization.dart';
 import '../theme/darb_colors.dart';
 import '../theme/darb_tokens.dart';
 
-typedef DarbDestination = ({IconData icon, String label});
+typedef DarbDestination = ({IconData icon, IconData activeIcon, String label});
 
-/// The main navigation. A red segment travels along a hairline, like a position
-/// on a route, and stops at the current section.
+/// The main navigation. The current section has a filled icon, dark text and a
+/// short red mark that slides along the edge to it.
 class DarbNavigation extends StatelessWidget {
   const DarbNavigation({
     required this.axis,
@@ -23,8 +23,11 @@ class DarbNavigation extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
-  static const double _railWidth = 96;
-  static const double _itemHeight = 72;
+  static const double _barHeight = 68;
+  static const double _railWidth = 88;
+  static const double _railItemHeight = 76;
+  static const double _markLength = 28;
+  static const double _markThickness = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -34,52 +37,55 @@ class DarbNavigation extends StatelessWidget {
     final position = -1 + 2 * selected / (count - 1);
     final items = [
       for (final (index, destination) in destinations.indexed)
-        DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            border: index == 0
-                ? null
-                : isBar
-                ? BorderDirectional(start: BorderSide(color: c.line))
-                : BorderDirectional(top: BorderSide(color: c.line)),
-          ),
-          child: _Item(
-            destination: destination,
-            selected: index == selected,
-            onTap: () => onSelected(index),
-          ),
+        _Item(
+          destination: destination,
+          selected: index == selected,
+          onTap: () => onSelected(index),
         ),
     ];
 
-    final line = AnimatedAlign(
+    final mark = AnimatedAlign(
       duration: context.motion(DarbMotion.standard),
       curve: DarbMotion.curve,
       alignment: isBar
           ? AlignmentDirectional(position, -1)
-          : AlignmentDirectional(1, position),
+          : AlignmentDirectional(-1, position),
       child: FractionallySizedBox(
         widthFactor: isBar ? 1 / count : null,
         heightFactor: isBar ? null : 1 / count,
-        child: SizedBox(
-          width: isBar ? null : DarbSize.route,
-          height: isBar ? DarbSize.route : null,
-          child: ColoredBox(color: c.accent),
+        child: Align(
+          alignment: isBar
+              ? Alignment.topCenter
+              : AlignmentDirectional.centerStart,
+          widthFactor: isBar ? null : 1,
+          child: Container(
+            width: isBar ? _markLength : _markThickness,
+            height: isBar ? _markThickness : _markLength,
+            decoration: BoxDecoration(
+              color: c.accent,
+              borderRadius: isBar
+                  ? const BorderRadius.vertical(bottom: Radius.circular(3))
+                  : const BorderRadiusDirectional.horizontal(
+                      end: Radius.circular(3),
+                    ),
+            ),
+          ),
         ),
       ),
     );
 
-    final border = BorderSide(color: c.line);
+    final line = BorderSide(color: c.line);
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: context.l10n.mainNavigation,
       child: Material(
-        color: c.background,
+        color: c.surface,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: isBar
-                ? BorderDirectional(top: border)
-                : BorderDirectional(end: border),
+                ? BorderDirectional(top: line)
+                : BorderDirectional(end: line),
           ),
           child: SafeArea(
             top: !isBar,
@@ -90,10 +96,17 @@ class DarbNavigation extends StatelessWidget {
               child: isBar
                   ? Stack(
                       children: [
-                        Row(
-                          children: [for (final i in items) Expanded(child: i)],
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _barHeight,
+                          ),
+                          child: Row(
+                            children: [
+                              for (final item in items) Expanded(child: item),
+                            ],
+                          ),
                         ),
-                        Positioned.fill(child: IgnorePointer(child: line)),
+                        Positioned.fill(child: IgnorePointer(child: mark)),
                       ],
                     )
                   : SingleChildScrollView(
@@ -105,10 +118,13 @@ class DarbNavigation extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 for (final item in items)
-                                  SizedBox(height: _itemHeight, child: item),
+                                  SizedBox(
+                                    height: _railItemHeight,
+                                    child: item,
+                                  ),
                               ],
                             ),
-                            Positioned.fill(child: IgnorePointer(child: line)),
+                            Positioned.fill(child: IgnorePointer(child: mark)),
                           ],
                         ),
                       ),
@@ -143,27 +159,30 @@ class _Item extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 68),
-            child: Padding(
-              // In the first column this is the page margin.
-              padding: const EdgeInsetsDirectional.only(start: DarbSpace.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(destination.icon, color: colour),
-                  Text(
-                    destination.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                      color: colour,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                    ),
+            constraints: const BoxConstraints(
+              minHeight: DarbNavigation._barHeight,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedSwitcher(
+                  duration: context.motion(DarbMotion.quick),
+                  child: Icon(
+                    selected ? destination.activeIcon : destination.icon,
+                    key: ValueKey(selected),
+                    color: colour,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: DarbSpace.xs),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall!
+                      .copyWith(color: colour),
+                ),
+              ],
             ),
           ),
         ),

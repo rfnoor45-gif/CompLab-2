@@ -19,7 +19,10 @@ class NotFoundScreen extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyLarge,
       ),
       const SizedBox(height: DarbSpace.xl),
-      DarbButton.sign(label: context.l10n.notFoundAction, onPressed: onGoToMap),
+      DarbButton.primary(
+        label: context.l10n.notFoundAction,
+        onPressed: onGoToMap,
+      ),
     ],
   );
 }

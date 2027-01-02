@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "android/app/src/main/res"
 IOS = ROOT / "ios/Runner/Assets.xcassets"
 
-INK_ON_DARK, INK_ON_LIGHT = (242, 243, 243), (18, 20, 21)
-RED, DARK = (228, 0, 43), (14, 15, 16)
+INK_ON_DARK, INK_ON_LIGHT = (241, 239, 236), (29, 27, 25)
+RED, DARK = (208, 43, 46), (20, 22, 26)
 STROKE = 16
 SS = 4  # supersampling factor
 

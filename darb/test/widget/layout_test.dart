@@ -2,12 +2,41 @@ import 'dart:math' as math;
 
 import 'package:darb/app/router/app_router.dart';
 import 'package:darb/core/services/key_value_store.dart';
+import 'package:darb/core/utilities/text_input.dart';
+import 'package:darb/dev/sample_places.dart';
 import 'package:darb/features/search/search_screen.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
+
+final Finder _paragraphs = find.descendant(
+  of: find.byType(Text),
+  matching: find.byType(RichText),
+);
+
+/// Fails when a word of DARB's own text is wider than its space, which would
+/// break it in the middle. Names that people type may be: they can be anything.
+void expectWholeWords(WidgetTester tester, {required String reason}) {
+  final typed = {
+    for (final sample in SamplePlaces.values) ...[
+      ...sample.recent,
+      ?sample.origin,
+      ?sample.destination,
+    ],
+  };
+  for (final element in _paragraphs.evaluate()) {
+    final paragraph = element.renderObject! as RenderParagraph;
+    final text = paragraph.text.toPlainText();
+    if (typed.contains(text)) continue;
+    expect(
+      paragraph.getMinIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(paragraph.size.width + 0.5),
+      reason: 'a word of "$text" is cut on $reason',
+    );
+  }
+}
 
 /// Compares the colour each visible text is set in with the colour that is
 /// really painted behind it.
@@ -18,9 +47,7 @@ Future<void> expectReadableText(
   WidgetTester tester, {
   required String reason,
 }) async {
-  final texts = find
-      .descendant(of: find.byType(Text), matching: find.byType(RichText))
-      .hitTestable();
+  final texts = _paragraphs.hitTestable();
   expect(texts, findsWidgets, reason: reason);
 
   final view = tester.binding.renderViews.single;
@@ -59,8 +86,8 @@ Future<void> expectReadableText(
   }
 }
 
-/// Every screen, in both languages, on windows from a small phone to a tablet.
-/// A layout overflow fails the test by itself.
+/// Every screen, with data from kind to unkind, in both languages, on real
+/// window sizes and densities. A layout overflow fails a test by itself.
 void main() {
   final locations = [
     AppRoutes.map,
@@ -70,65 +97,81 @@ void main() {
     AppRoutes.gallery,
     AppRoutes.searchFor(SearchPurpose.origin),
   ];
-  const longName =
-      'مستشفى مدينة الطب التعليمي قرب جسر باب المعظم Baghdad Medical City '
-      'Teaching Hospital Complex North Gate';
 
   Future<void> open(
     WidgetTester tester,
     String location, {
     required String language,
+    SamplePlaces sample = SamplePlaces.worst,
     String theme = 'dark',
     Size size = phone,
     double textScale = 1,
+    double density = 1,
   }) async {
     final app = testDependencies(
       store: FakeStore({
         ...savedSettings(language: language, theme: theme),
-        StorageKeys.recentSearches: [longName, 'x'],
+        StorageKeys.recentSearches: sample.recent,
       }),
     );
-    app.trip
-      ..setOrigin(longName)
-      ..setDestination(longName);
+    if (sample.origin case final origin?) app.trip.setOrigin(origin);
+    if (sample.destination case final name?) app.trip.setDestination(name);
     tester.useReducedMotion();
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpDarb(
       dependencies: app,
       location: location,
       size: size,
       textScale: textScale,
+      density: density,
     );
   }
 
+  test('the worst case reaches the longest name DARB accepts', () {
+    final lengths = SamplePlaces.worst.recent.map((name) => name.length);
+    expect(lengths.reduce(math.max), greaterThan(maxPlaceNameLength - 10));
+    for (final name in SamplePlaces.worst.recent) {
+      expect(cleanTypedText(name), name);
+    }
+  });
+
   for (final language in ['arabic', 'english']) {
-    for (final (size, textScale) in const [
-      (Size(320, 568), 1.0),
-      (Size(320, 568), 2.0),
-      (Size(390, 844), 1.0),
-      (Size(844, 390), 1.0),
-      (Size(740, 360), 2.0),
-      (Size(1280, 800), 1.0),
+    for (final (device, size, density, textScale) in const [
+      ('small phone', Size(320, 568), 2.0, 1.0),
+      ('small phone, text x1.3', Size(320, 568), 2.0, 1.3),
+      ('small phone, text x2', Size(320, 568), 2.0, 2.0),
+      ('common phone', Size(360, 800), 3.0, 1.0),
+      ('common phone, text x2', Size(360, 800), 3.0, 2.0),
+      ('Pixel', Size(412, 915), 2.625, 1.0),
+      ('large phone', Size(480, 1040), 3.5, 1.0),
+      ('phone on its side', Size(800, 360), 3.0, 1.0),
+      ('phone on its side, text x2', Size(800, 360), 3.0, 2.0),
+      ('tablet', Size(1280, 800), 2.0, 1.0),
     ]) {
-      testWidgets('nothing overflows: $language, '
-          '${size.width.round()}x${size.height.round()}, text x$textScale', (
-        tester,
-      ) async {
+      testWidgets('holds its layout: $language, $device', (tester) async {
         for (final location in locations) {
-          await tester.pumpWidget(const SizedBox());
-          await open(
-            tester,
-            location,
-            language: language,
-            size: size,
-            textScale: textScale,
-          );
-          // Lazy lists build the rest only once it is scrolled to.
-          final list = find.byType(ListView);
-          if (list.evaluate().isNotEmpty) {
-            await tester.drag(list.first, const Offset(0, -3000));
-            await tester.pumpAndSettle();
+          for (final sample in SamplePlaces.values) {
+            final reason = '$location with ${sample.label} data';
+            await open(
+              tester,
+              location,
+              language: language,
+              sample: sample,
+              size: size,
+              density: density,
+              textScale: textScale,
+            );
+            expect(tester.takeException(), isNull, reason: reason);
+            expectWholeWords(tester, reason: reason);
+            // Lazy lists build the rest only once it is scrolled to.
+            final list = find.byType(ListView);
+            if (list.evaluate().isNotEmpty) {
+              await tester.drag(list.first, const Offset(0, -3000));
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull, reason: reason);
+              expectWholeWords(tester, reason: reason);
+            }
           }
-          expect(tester.takeException(), isNull, reason: location);
         }
       });
     }
@@ -137,15 +180,63 @@ void main() {
       testWidgets('accessible: $language, $theme', (tester) async {
         final semantics = tester.ensureSemantics();
         for (final location in locations) {
-          await tester.pumpWidget(const SizedBox());
-          await open(tester, location, language: language, theme: theme);
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectReadableText(tester, reason: location);
+          for (final sample in [SamplePlaces.worst, SamplePlaces.empty]) {
+            await open(
+              tester,
+              location,
+              language: language,
+              theme: theme,
+              sample: sample,
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectReadableText(tester, reason: location);
+          }
         }
         semantics.dispose();
       });
     }
   }
+
+  testWidgets('sheets hold the worst case on a small phone', (tester) async {
+    for (final textScale in [1.0, 2.0]) {
+      await open(
+        tester,
+        AppRoutes.trip,
+        language: 'english',
+        size: const Size(320, 568),
+        textScale: textScale,
+      );
+      await tester.tapText('Plan route');
+      expect(tester.takeException(), isNull);
+      // The full name can be read here, however long it is.
+      final name = find.text(SamplePlaces.worst.origin!).last;
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: name, matching: find.byType(RichText)),
+            )
+            .didExceedMaxLines,
+        isFalse,
+      );
+    }
+  });
+
+  testWidgets('typed names keep the direction of their own letters', (
+    tester,
+  ) async {
+    await open(tester, AppRoutes.trip, language: 'arabic');
+    final name = tester.widget<Text>(
+      find.text(SamplePlaces.worst.destination!).first,
+    );
+    expect(name.textDirection, TextDirection.ltr);
+    expect(name.textAlign, TextAlign.right);
+  });
 }

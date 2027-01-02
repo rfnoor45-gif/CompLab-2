@@ -28,5 +28,6 @@ interface meets one of these, it says what is missing and which phase brings it.
 | Arabic when the device uses neither language | DARB is for Iraq first. |
 | Trip ends are plain typed names | That is all the app can truthfully know before Phase 03. |
 | `MapSurface` has a single method | Phase 02 should shape camera and marker APIs around the real engine. |
-| No zoom or locate buttons | They would have nothing to act on. |
-| One visual direction: Swiss, set in Arabic | The first version mixed two typefaces, cards and filled boxes, and looked ordinary for it. One family, rules and a single red are easier to recognise and to extend. |
+| No zoom or compass buttons | They would have nothing to act on. |
+| The location button explains itself | The brief asks for it. It shows that location is off, says why and offers to type a starting point. |
+| Redesign around a full-screen map | The first two versions looked like documents. See `DESIGN_REWORK_REPORT.md`. |

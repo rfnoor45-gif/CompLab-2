@@ -9,7 +9,6 @@ import 'package:darb/features/navigation/trip_screen.dart';
 import 'package:darb/features/profile/design_gallery_screen.dart';
 import 'package:darb/features/profile/profile_screen.dart';
 import 'package:darb/features/reports/reports_screen.dart';
-import 'package:darb/shared/widgets/darb_folio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,12 +21,18 @@ void main() {
     final app = await tester.pumpDarb();
     expect(app.map, isA<PendingMapSurface>());
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Map not connected yet'), findsOneWidget);
+    expect(find.text('Live map arrives in Phase 02'), findsOneWidget);
   });
 
-  testWidgets('each unfinished screen shows the number of its phase', (
+  testWidgets('each unfinished screen says which phase completes it', (
     tester,
   ) async {
+    final app = testDependencies(
+      store: FakeStore(savedSettings(language: 'english')),
+    );
+    app.trip
+      ..setOrigin('Karrada')
+      ..setDestination('Mansour');
     for (final (location, phase) in [
       (AppRoutes.map, 2),
       (AppRoutes.search, 3),
@@ -36,18 +41,26 @@ void main() {
       (AppRoutes.reports, 7),
     ]) {
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpDarb(location: location);
-      expect(
-        tester.widget<DarbFolio>(find.byType(DarbFolio)).phase,
-        phase,
-        reason: location,
-      );
+      await tester.pumpDarb(dependencies: app, location: location);
       expect(
         find.textContaining('Phase 0$phase'),
         findsOneWidget,
-        reason: 'the words on $location must name the same phase',
+        reason: location,
       );
     }
+  });
+
+  testWidgets('reports offers nothing to tap while it is not open', (
+    tester,
+  ) async {
+    await tester.pumpDarb(location: AppRoutes.reports);
+    expect(
+      find.descendant(
+        of: find.byType(ReportsScreen),
+        matching: find.byType(InkWell),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('every section opens from the navigation bar', (tester) async {

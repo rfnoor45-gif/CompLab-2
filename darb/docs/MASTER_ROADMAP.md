@@ -5,7 +5,7 @@ person has approved the one before it.
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 01 | Foundation and project setup | COMPLETED — AWAITING HUMAN APPROVAL |
+| 01 | Foundation and project setup | DESIGN REWORK COMPLETED — AWAITING HUMAN APPROVAL |
 | 02 | Map engine and Iraq geographic data | Not started |
 | 03 | Search and Iraqi address intelligence | Not started |
 | 04 | Routing and navigation engine | Not started |

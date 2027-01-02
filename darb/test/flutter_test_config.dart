@@ -18,12 +18,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     return loader.load();
   }
 
-  await load('IBMPlexSansArabic', [
-    for (final weight in ['Regular', 'Bold'])
-      'ibm_plex_sans_arabic/IBMPlexSansArabic-$weight.ttf',
-  ]);
-  await load('IBMPlexSansCondensed', [
-    'ibm_plex_sans_condensed/IBMPlexSansCondensed-Bold.ttf',
-  ]);
+  await load('Figtree', ['figtree/Figtree-Variable.ttf']);
+  await load('Vazirmatn', ['vazirmatn/Vazirmatn-Variable.ttf']);
   await testMain();
 }

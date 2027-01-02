@@ -16,82 +16,97 @@
   "@searchOpen": {
     "description": "Search entry on the map. Opens the search screen."
   },
-  "mapPendingTitle": "Map not connected yet",
-  "mapPendingBody": "Phase 02 adds the live map of Iraq here, drawn from OpenStreetMap data.",
-  "@mapPendingBody": {
-    "description": "Shown on the map workspace until the map engine is integrated."
+  "mapStatus": "Live map arrives in Phase 02",
+  "@mapStatus": {
+    "description": "Short label on the map workspace until the map engine is integrated."
   },
-  "homeNoDestination": "No destination yet",
-  "homeDestination": "Destination",
-  "homePlanTrip": "Plan a trip",
-  "homeOpenTrip": "Open trip",
-  "searchTitleDestination": "Destination",
-  "searchTitleOrigin": "Starting point",
-  "searchHint": "Place, street or landmark",
+  "mapWorkspace": "Map workspace centred on Baghdad. The live map arrives in Phase 02.",
+  "@mapWorkspace": {
+    "description": "Spoken description of the map workspace."
+  },
+  "mapCity": "Baghdad",
+  "mapDistance": "{km} km",
+  "@mapDistance": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapOptions": "Map options",
+  "mapAppearance": "Appearance",
+  "mapDataTitle": "Live map",
+  "mapDataBody": "Phase 02 loads real OpenStreetMap data for Iraq here. Until then you see the coordinate grid around Baghdad, drawn to scale.",
+  "mapExpand": "Show more map",
+  "mapCollapse": "Show search and trip",
+  "myLocation": "My location",
+  "locationOffTitle": "Location isn't available yet",
+  "locationOffBody": "DARB will ask to use your location when the live map arrives in Phase 02. For now, type where you're starting from.",
+  "homePlanTitle": "Plan your trip",
+  "homePlanBody": "Choose a destination to begin",
+  "homePlanAction": "Plan",
+  "homeOpenTrip": "Open",
+  "homeOpenTripLabel": "Open trip",
+  "homeFromUnset": "Starting point not set",
+  "searchHintDestination": "Search for a destination",
+  "searchHintOrigin": "Search for a starting point",
   "searchClear": "Clear text",
-  "searchUseAsDestination": "Set “{query}” as destination",
-  "@searchUseAsDestination": {
+  "searchUseAsDestination": "Use as destination",
+  "searchUseAsOrigin": "Use as starting point",
+  "searchPending": "Place search arrives in Phase 03. Until then DARB keeps the name you type, without a location.",
+  "recentTitle": "Recent",
+  "recentEmptyTitle": "No recent places",
+  "recentEmptyBody": "Places you enter will appear here.",
+  "recentOffBody": "Saving recent places is turned off in your profile.",
+  "recentRemove": "Remove {name} from recent",
+  "@recentRemove": {
     "placeholders": {
-      "query": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "searchUseAsOrigin": "Start from “{query}”",
-  "@searchUseAsOrigin": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "searchPending": "Place search arrives in Phase 03. Until then, DARB keeps the name exactly as you type it and can't locate it.",
-  "searchRecent": "Recent",
-  "searchRecentEmpty": "Names you enter will be listed here.",
-  "searchRemoveRecent": "Remove “{query}” from recent",
-  "@searchRemoveRecent": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "tripTitle": "Trip",
+  "tripTitle": "Your trip",
   "tripFrom": "From",
   "tripTo": "To",
-  "tripSetOrigin": "Set starting point",
-  "tripSetDestination": "Set destination",
+  "tripOriginEmpty": "Choose a starting point",
+  "tripDestinationEmpty": "Choose a destination",
   "tripSwap": "Swap start and destination",
-  "tripClear": "Clear trip",
-  "tripPendingTitle": "Routes aren't calculated yet",
-  "tripPendingBody": "Phase 04 adds route calculation and turn-by-turn directions for the trip you set here.",
-  "reportsTitle": "Reports",
+  "tripClear": "Clear",
+  "tripClearLabel": "Clear trip",
+  "tripPlanRoute": "Plan route",
+  "tripPending": "Route calculation arrives in Phase 04.",
+  "tripReadyTitle": "Your trip is ready",
+  "tripReadyBody": "DARB can't calculate a route yet. Phase 04 adds routes, alternatives and turn-by-turn directions.",
+  "reportsTitle": "Road reports",
   "reportsPendingTitle": "Reporting isn't open yet",
-  "reportsPendingBody": "Phase 07 lets drivers send and confirm reports. There are no reports to show until then.",
-  "reportsPlanned": "What drivers will report",
+  "reportsPendingBody": "Reports arrive in Phase 07.",
+  "reportsPlanned": "What you'll be able to report",
   "reportTraffic": "Traffic",
   "reportTrafficBody": "Slow or standing traffic",
   "reportAccident": "Accident",
-  "reportAccidentBody": "A collision or a stopped vehicle on the road",
+  "reportAccidentBody": "A crash or a stopped vehicle",
   "reportHazard": "Hazard",
-  "reportHazardBody": "Potholes, flooding, debris",
+  "reportHazardBody": "Potholes, flooding or debris",
   "reportClosure": "Closure",
   "reportClosureBody": "A road, bridge or lane you can't pass",
   "profileTitle": "Profile",
-  "profileAccount": "Account",
-  "profileAccountTitle": "You're using DARB without an account",
-  "profileAccountBody": "Your settings stay on this device. Accounts arrive in Phase 06.",
+  "profileGuest": "Guest",
+  "profileGuestBody": "You're using DARB without an account. Accounts arrive in Phase 06.",
+  "settingsPreferences": "Preferences",
+  "settingsLanguage": "Language",
   "settingsTheme": "Theme",
-  "settingsSystem": "System",
+  "settingsSystem": "Auto",
   "@settingsSystem": {
     "description": "Follow the device setting."
   },
   "settingsLight": "Light",
   "settingsDark": "Dark",
-  "settingsLanguage": "Language",
-  "settingsData": "Stored on this device",
-  "settingsClearRecent": "Clear recent searches",
-  "settingsRecentCount": "{count, plural, =0{Nothing stored} one{1 name stored} other{{count} names stored}}",
+  "settingsPrivacy": "Privacy",
+  "settingsKeepRecent": "Save recent places",
+  "settingsKeepRecentBody": "To choose them quickly next time",
+  "settingsClearRecent": "Clear recent places",
+  "settingsRecentCount": "{count, plural, =0{Nothing saved} one{1 place saved} other{{count} places saved}}",
   "@settingsRecentCount": {
     "placeholders": {
       "count": {
@@ -99,10 +114,12 @@
       }
     }
   },
-  "clearRecentTitle": "Clear recent searches?",
-  "clearRecentBody": "This removes the names saved on this device. You can't undo it.",
+  "privacyNoCollection": "DARB doesn't collect your data",
+  "privacyNoCollectionBody": "This version doesn't use your location or connect to a server.",
+  "clearRecentTitle": "Clear recent places?",
+  "clearRecentBody": "This removes the places saved on this device. You can't undo it.",
   "clearRecentConfirm": "Clear",
-  "settingsAbout": "About",
+  "settingsAbout": "About DARB",
   "aboutVersion": "Version",
   "aboutEnvironment": "Environment",
   "aboutLicences": "Open-source licences",

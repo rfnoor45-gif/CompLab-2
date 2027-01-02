@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
+import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import '../../core/utilities/text_input.dart';
 import '../../shared/widgets/darb_button.dart';
+import '../../shared/widgets/darb_list.dart';
 import '../../shared/widgets/darb_message.dart';
-import '../../shared/widgets/darb_notice.dart';
+import '../../shared/widgets/darb_name.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_row.dart';
+import '../../shared/widgets/darb_status.dart';
+import '../../shared/widgets/darb_surface.dart';
 import '../../shared/widgets/darb_text_field.dart';
 import 'recent_searches_controller.dart';
 
@@ -16,7 +19,7 @@ enum SearchPurpose { origin, destination }
 
 /// The search shell.
 ///
-/// Phase 03 puts place results between the field and the recent names. Until
+/// Phase 03 puts place results between the field and the recent places. Until
 /// then the typed text itself is the only answer, and the screen says so.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
@@ -50,76 +53,60 @@ class _SearchScreenState extends State<SearchScreen> {
   void _choose(String input) {
     final name = cleanTypedText(input);
     if (name.isEmpty) return;
-    _reportIfUnsaved(widget.recent.add(name));
+    reportIfUnsaved(context, widget.recent.add(name));
     widget.onChosen(name);
-  }
-
-  Future<void> _reportIfUnsaved(Future<bool> saving) async {
-    // Looked up first: this screen may be gone when saving finishes.
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.l10n.saveFailed;
-    if (!await saving) showDarbMessageOn(messenger, message);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isOrigin = widget.purpose == SearchPurpose.origin;
-
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Align(
-          alignment: AlignmentDirectional.topStart,
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: DarbSize.pageWidth),
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DarbSpace.lg,
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    DarbSpace.sm,
                     DarbSpace.sm,
                     DarbSpace.lg,
-                    DarbSpace.xs,
+                    DarbSpace.sm,
                   ),
                   child: Row(
                     children: [
                       DarbIconButton(
-                        icon: Icons.arrow_back_sharp,
+                        icon: Icons.arrow_back_rounded,
                         label: l10n.back,
                         onPressed: widget.onClose,
-                        alignment: AlignmentDirectional.centerStart,
                       ),
+                      const SizedBox(width: DarbSpace.xs),
                       Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            isOrigin
-                                ? l10n.searchTitleOrigin
-                                : l10n.searchTitleDestination,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
+                        child: DarbTextField(
+                          controller: _query,
+                          hint: switch (widget.purpose) {
+                            SearchPurpose.origin => l10n.searchHintOrigin,
+                            SearchPurpose.destination =>
+                              l10n.searchHintDestination,
+                          },
+                          clearLabel: l10n.searchClear,
+                          maxLength: maxPlaceNameLength,
+                          autofocus: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: _choose,
                         ),
                       ),
                     ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: DarbSpace.lg),
-                  child: DarbTextField(
-                    controller: _query,
-                    hint: l10n.searchHint,
-                    clearLabel: l10n.searchClear,
-                    autofocus: true,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: _choose,
                   ),
                 ),
                 Expanded(
                   child: ListenableBuilder(
                     listenable: Listenable.merge([_query, widget.recent]),
                     builder: (context, _) =>
-                        _results(l10n, cleanTypedText(_query.text), isOrigin),
+                        _results(l10n, cleanTypedText(_query.text)),
                   ),
                 ),
               ],
@@ -130,47 +117,63 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _results(AppLocalizations l10n, String typed, bool isOrigin) {
-    final recent = widget.recent.items;
+  Widget _results(AppLocalizations l10n, String typed) {
+    final recent = widget.recent;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         DarbSpace.lg,
+        DarbSpace.sm,
+        DarbSpace.lg,
         DarbSpace.xl,
-        DarbSpace.lg,
-        DarbSpace.lg,
       ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         if (typed.isNotEmpty) ...[
-          DarbButton.sign(
-            label: isOrigin
-                ? l10n.searchUseAsOrigin(typed)
-                : l10n.searchUseAsDestination(typed),
-            onPressed: () => _choose(typed),
+          DarbGroup(
+            children: [
+              DarbRow(
+                leading: DarbIconTile(
+                  icon: Icons.place_rounded,
+                  tone: context.colors.accentTone,
+                ),
+                title: typed,
+                titleIsName: true,
+                subtitle: switch (widget.purpose) {
+                  SearchPurpose.origin => l10n.searchUseAsOrigin,
+                  SearchPurpose.destination => l10n.searchUseAsDestination,
+                },
+                onTap: () => _choose(typed),
+              ),
+            ],
           ),
-          const SizedBox(height: DarbSpace.xl),
+          const SizedBox(height: DarbSpace.md),
         ],
-        DarbNotice(phase: 3, body: l10n.searchPending),
-        const SizedBox(height: DarbSpace.xxl),
+        DarbNotice(body: l10n.searchPending),
         DarbSection(
-          title: l10n.searchRecent,
-          child: recent.isEmpty
-              ? Text(
-                  l10n.searchRecentEmpty,
-                  style: Theme.of(context).textTheme.bodyMedium,
+          title: l10n.recentTitle,
+          child: recent.items.isEmpty
+              ? DarbEmptyState(
+                  icon: Icons.history_rounded,
+                  title: l10n.recentEmptyTitle,
+                  body: recent.isAllowed
+                      ? l10n.recentEmptyBody
+                      : l10n.recentOffBody,
                 )
-              : DarbRowGroup(
+              : DarbGroup(
                   children: [
-                    for (final item in recent)
+                    for (final name in recent.items)
                       DarbRow(
-                        title: item,
-                        onTap: () => _choose(item),
+                        leading: const DarbIconTile(
+                          icon: Icons.history_rounded,
+                        ),
+                        title: name,
+                        titleIsName: true,
+                        onTap: () => _choose(name),
                         trailing: DarbIconButton(
-                          icon: Icons.close_sharp,
-                          label: l10n.searchRemoveRecent(item),
+                          icon: Icons.close_rounded,
+                          label: l10n.recentRemove(name.isolated),
                           onPressed: () =>
-                              _reportIfUnsaved(widget.recent.remove(item)),
-                          alignment: AlignmentDirectional.centerEnd,
+                              reportIfUnsaved(context, recent.remove(name)),
                         ),
                       ),
                   ],

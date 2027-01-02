@@ -5,12 +5,13 @@ import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import '../../shared/widgets/darb_button.dart';
 import '../../shared/widgets/darb_choice.dart';
+import '../../shared/widgets/darb_list.dart';
 import '../../shared/widgets/darb_loading.dart';
 import '../../shared/widgets/darb_mark.dart';
-import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_row.dart';
 import '../../shared/widgets/darb_sheet.dart';
+import '../../shared/widgets/darb_status.dart';
+import '../../shared/widgets/darb_surface.dart';
 import '../../shared/widgets/darb_text_field.dart';
 
 /// Every shared component on one page, for checking a change in both themes and
@@ -27,6 +28,7 @@ class DesignGalleryScreen extends StatefulWidget {
 class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
   final TextEditingController _text = TextEditingController();
   int _choice = 0;
+  bool _switch = true;
 
   @override
   void dispose() {
@@ -41,7 +43,8 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
     final text = Theme.of(context).textTheme;
     void openSheet() => showDarbSheet<void>(
       context,
-      child: Text(l10n.gallerySample, style: text.headlineSmall),
+      title: l10n.gallerySample,
+      builder: (context) => DarbNotice(body: l10n.tripPending),
     );
 
     return DarbPage(
@@ -50,12 +53,11 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
       children: [
         const Row(
           children: [
-            DarbMark(size: 96),
+            DarbMark(size: 72),
             SizedBox(width: DarbSpace.xl),
-            DarbLoading(size: 96),
+            DarbLoading(),
           ],
         ),
-        const SizedBox(height: DarbSpace.xl),
         DarbSection(
           title: l10n.galleryColours,
           child: Wrap(
@@ -64,12 +66,19 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             children: [
               for (final (name, colour) in [
                 ('background', c.background),
-                ('tint', c.tint),
+                ('surface', c.surface),
+                ('field', c.field),
+                ('control', c.control),
                 ('line', c.line),
                 ('outline', c.outline),
                 ('ink', c.ink),
                 ('inkMuted', c.inkMuted),
                 ('accent', c.accent),
+                ('accentTone', c.accentTone.soft),
+                ('trafficTone', c.trafficTone.soft),
+                ('hazardTone', c.hazardTone.soft),
+                ('closureTone', c.closureTone.soft),
+                ('mapCanvas', c.mapCanvas),
               ])
                 _Swatch(name: name, colour: colour),
             ],
@@ -79,19 +88,19 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
           title: l10n.galleryType,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: DarbSpace.sm,
             children: [
               for (final style in [
                 text.displaySmall,
-                text.headlineMedium,
+                text.headlineSmall,
                 text.titleLarge,
+                text.titleMedium,
                 text.bodyLarge,
                 text.bodyMedium,
-                text.labelMedium,
+                text.bodySmall,
+                text.labelSmall,
               ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: DarbSpace.sm),
-                  child: Text(l10n.gallerySample, style: style),
-                ),
+                Text(l10n.gallerySample, style: style),
             ],
           ),
         ),
@@ -101,14 +110,32 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: DarbSpace.md,
             children: [
-              DarbButton.sign(label: l10n.homePlanTrip, onPressed: openSheet),
-              DarbButton.sign(label: l10n.homePlanTrip, onPressed: null),
-              DarbButton.outlined(
-                label: l10n.retry,
-                icon: Icons.refresh_sharp,
+              DarbButton.primary(
+                label: l10n.tripPlanRoute,
+                icon: Icons.alt_route_rounded,
                 onPressed: openSheet,
               ),
+              DarbButton.secondary(label: l10n.retry, onPressed: openSheet),
               DarbButton.quiet(label: l10n.cancel, onPressed: openSheet),
+              DarbButton.primary(label: l10n.tripPlanRoute, onPressed: null),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: DarbMapControls(
+                  axis: Axis.horizontal,
+                  controls: [
+                    (
+                      icon: Icons.layers_outlined,
+                      label: l10n.mapOptions,
+                      onPressed: openSheet,
+                    ),
+                    (
+                      icon: Icons.open_in_full_rounded,
+                      label: l10n.mapExpand,
+                      onPressed: openSheet,
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -120,14 +147,27 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             children: [
               DarbTextField(
                 controller: _text,
-                hint: l10n.searchHint,
+                hint: l10n.searchHintDestination,
                 clearLabel: l10n.searchClear,
               ),
               DarbChoice<int>(
                 label: l10n.galleryInputs,
-                options: const {0: '1', 1: '2', 2: '3'},
+                options: {
+                  0: l10n.settingsSystem,
+                  1: l10n.settingsLight,
+                  2: l10n.settingsDark,
+                },
                 value: _choice,
                 onChanged: (value) => setState(() => _choice = value),
+              ),
+              DarbGroup(
+                children: [
+                  DarbSwitchRow(
+                    title: l10n.settingsKeepRecent,
+                    value: _switch,
+                    onChanged: (value) => setState(() => _switch = value),
+                  ),
+                ],
               ),
             ],
           ),
@@ -138,19 +178,30 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: DarbSpace.md,
             children: [
-              DarbNotice(
-                phase: 2,
-                title: l10n.mapPendingTitle,
-                body: l10n.mapPendingBody,
+              DarbNotice(title: l10n.mapDataTitle, body: l10n.mapStatus),
+              DarbEmptyState(
+                icon: Icons.history_rounded,
+                title: l10n.recentEmptyTitle,
+                body: l10n.recentEmptyBody,
               ),
-              DarbRowGroup(
+              DarbGroup(
                 children: [
-                  DarbRow(
-                    icon: Icons.traffic_sharp,
-                    title: l10n.reportTraffic,
-                    subtitle: l10n.reportTrafficBody,
-                  ),
-                  DarbRow(title: l10n.close, onTap: openSheet),
+                  for (final (icon, tone, title) in [
+                    (Icons.traffic_rounded, c.trafficTone, l10n.reportTraffic),
+                    (
+                      Icons.car_crash_rounded,
+                      c.accentTone,
+                      l10n.reportAccident,
+                    ),
+                    (Icons.warning_rounded, c.hazardTone, l10n.reportHazard),
+                    (Icons.block_rounded, c.closureTone, l10n.reportClosure),
+                  ])
+                    DarbRow(
+                      leading: DarbIconTile(icon: icon, tone: tone),
+                      title: title,
+                      onTap: openSheet,
+                      opensPage: true,
+                    ),
                 ],
               ),
             ],
@@ -169,7 +220,7 @@ class _Swatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 96,
+    width: MediaQuery.textScalerOf(context).scale(96),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -178,6 +229,9 @@ class _Swatch extends StatelessWidget {
           decoration: BoxDecoration(
             color: colour,
             border: Border.all(color: context.colors.line),
+            borderRadius: const BorderRadius.all(
+              Radius.circular(DarbRadius.sm),
+            ),
           ),
         ),
         // Token names are code, so they always read left to right.

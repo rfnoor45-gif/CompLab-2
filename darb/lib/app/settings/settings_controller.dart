@@ -15,7 +15,7 @@ enum LanguagePreference {
   final Locale? locale;
 }
 
-/// Theme and language choices, kept on the device.
+/// Theme, language and privacy choices, kept on the device.
 class SettingsController extends ChangeNotifier {
   SettingsController({required this._store, required this._logger})
     : _themeMode = _read(
@@ -29,15 +29,30 @@ class SettingsController extends ChangeNotifier {
         StorageKeys.language,
         LanguagePreference.values,
         LanguagePreference.system,
-      );
+      ),
+      _keepsRecent = _store.getString(StorageKeys.keepsRecent) != _off;
+
+  static const String _on = 'on';
+  static const String _off = 'off';
 
   final KeyValueStore _store;
   final AppLogger _logger;
   ThemeMode _themeMode;
   LanguagePreference _language;
+  bool _keepsRecent;
 
   ThemeMode get themeMode => _themeMode;
   LanguagePreference get language => _language;
+
+  /// Whether places the person enters may be remembered.
+  bool get keepsRecent => _keepsRecent;
+
+  /// Applies at once. Completes with false when it could not be saved.
+  Future<bool> setKeepsRecent(bool value) {
+    _keepsRecent = value;
+    notifyListeners();
+    return _save(StorageKeys.keepsRecent, value ? _on : _off);
+  }
 
   /// Applies [mode] at once. Completes with false when it could not be saved.
   Future<bool> setThemeMode(ThemeMode mode) {

@@ -1,6 +1,6 @@
 # Phase 01 deliverables
 
-**Status: COMPLETED — AWAITING HUMAN APPROVAL**
+**PHASE 01 — DESIGN REWORK COMPLETED, AWAITING HUMAN APPROVAL**
 
 ## What works
 
@@ -8,11 +8,11 @@
 | --- | --- |
 | Start-up | Loading mark, then the app. Storage failure offers a retry; a wrong configuration is explained. |
 | Navigation | Four sections, each keeping its place. Bar on phones, rail on wide windows. Back returns to the map before leaving. |
-| Map workspace | Search entry, trip panel, and a labelled placeholder behind the `MapSurface` boundary. |
+| Map workspace | Search, map options, expanding, location status, trip panel with recent places, and a labelled coordinate canvas behind the `MapSurface` boundary. |
 | Search | Takes a typed name as start or destination. Recent names are saved, reusable and removable. |
-| Trip | Set, swap and clear both ends. |
+| Trip | Set, swap and clear both ends. One button names the next step and says that routes come in Phase 04. |
 | Reports | Describes the planned categories. Nothing can be tapped. |
-| Profile | Theme, language, clearing of recent names, version, licences. |
+| Profile | Theme, language, saving and clearing of recent places, version, licences. |
 | Design system | Component gallery in non-production builds. |
 | Theme | Light, dark, or as the device. Saved. |
 | Language | Arabic, English, or as the device. Saved. Mirrors at once. |
@@ -30,6 +30,7 @@ is named on the screen where it will appear.
 | `lib/core/` | Configuration, errors, logging, storage |
 | `lib/features/` | Home, map, search, navigation, reports, profile |
 | `lib/shared/widgets/` | Design-system components |
+| `lib/dev/` | Worst-case data and the entry point that shows it |
 | `test/` | Unit and widget tests |
 | `android/`, `ios/` | Icons, launch screens, app names, identifiers |
 | `config/` | Development, staging, production |

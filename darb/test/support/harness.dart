@@ -69,10 +69,11 @@ Map<String, Object> savedSettings({String? language, String? theme}) => {
 const Size phone = Size(390, 844);
 
 extension HarnessTester on WidgetTester {
-  void useWindow(Size size, {double textScale = 1}) {
+  /// [size] is in logical pixels, whatever the [density].
+  void useWindow(Size size, {double textScale = 1, double density = 1}) {
     view
-      ..physicalSize = size
-      ..devicePixelRatio = 1;
+      ..physicalSize = size * density
+      ..devicePixelRatio = density;
     platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(view.reset);
     addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
@@ -95,9 +96,10 @@ extension HarnessTester on WidgetTester {
     AppDependencies? dependencies,
     Size size = phone,
     double textScale = 1,
+    double density = 1,
     String? location,
   }) async {
-    useWindow(size, textScale: textScale);
+    useWindow(size, textScale: textScale, density: density);
     final app =
         dependencies ??
         testDependencies(store: FakeStore(savedSettings(language: 'english')));

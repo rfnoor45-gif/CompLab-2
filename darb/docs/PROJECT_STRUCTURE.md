@@ -17,6 +17,7 @@ darb/
 │   └── widget/               Shell, settings, trip flow, startup, layouts
 └── lib/
     ├── main.dart
+    ├── dev/                  Second entry point with worst-case data. Never released
     ├── app/                  What makes the parts one application
     │   ├── bootstrap.dart    Process setup and error handlers
     │   ├── startup.dart      Loading, failure and retry
@@ -24,7 +25,7 @@ darb/
     │   ├── dependencies.dart Everything that lives as long as the app
     │   ├── router/           Addresses and the screens behind them
     │   ├── shell/            Navigation bar and rail
-    │   ├── settings/         Theme and language choices
+    │   ├── settings/         Theme, language and privacy choices
     │   ├── theme/            Palette, type, tokens, ThemeData
     │   └── localization/     ARB files, generated code, language fallback
     ├── core/                 No interface, no DARB features
@@ -34,7 +35,7 @@ darb/
     │   ├── services/         AppLogger, KeyValueStore
     │   └── utilities/        Text clean-up
     ├── features/
-    │   ├── home/             Map workspace
+    │   ├── home/             Map workspace, its controls and the trip panel
     │   ├── map/              MapSurface boundary and its placeholder
     │   ├── search/           Search screen, recent names
     │   ├── navigation/       Trip draft and trip screen
@@ -70,8 +71,9 @@ router is the only place that knows both the features and the app's state. It ha
 every screen its data and callbacks through the constructor, so any screen can be
 built alone in a test.
 
-`home` shows the map and the trip, and `profile` clears the recent names, so these
-two import from other features. Otherwise features don't know each other.
+`home` shows the map, the trip and recent places; `navigation` offers recent places;
+`profile` clears them. These three import from other features. Otherwise features don't
+know each other.
 
 ## The map boundary
 
@@ -83,7 +85,8 @@ Widget build(BuildContext context, {required EdgeInsets obscured});
 
 Phase 02 implements it with MapLibre and passes it to `AppDependencies` in place of
 `PendingMapSurface`. `obscured` tells the engine which part is covered by interface,
-so attribution and the camera's point of interest stay visible. Camera control,
+so attribution and the camera's point of interest stay visible. It is measured, so it
+follows language, text size and the expanded map. Camera control,
 markers and gestures are not defined yet, on purpose: they should follow the real
 engine rather than a guess about it.
 

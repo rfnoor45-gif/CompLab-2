@@ -93,7 +93,7 @@ void main() {
     expect(find.textContaining("Couldn't save"), findsOneWidget);
   });
 
-  testWidgets('recent searches are cleared only after confirming', (
+  testWidgets('recent places are cleared only after confirming', (
     tester,
   ) async {
     final store = FakeStore({
@@ -104,16 +104,42 @@ void main() {
       dependencies: testDependencies(store: store),
       location: AppRoutes.profile,
     );
-    expect(find.text('2 names stored'), findsOneWidget);
+    expect(find.text('2 places saved'), findsOneWidget);
 
-    await tester.tapText('Clear recent searches');
+    await tester.tapText('Clear recent places');
     await tester.tapText('Cancel');
     expect(app.recentSearches.items, hasLength(2));
 
-    await tester.tapText('Clear recent searches');
+    await tester.tapText('Clear recent places');
     await tester.tapText('Clear');
     expect(app.recentSearches.items, isEmpty);
-    expect(find.text('Nothing stored'), findsOneWidget);
+    expect(find.text('Nothing saved'), findsOneWidget);
+  });
+
+  testWidgets('turning off saving keeps new places out of the list', (
+    tester,
+  ) async {
+    final store = FakeStore({
+      ...savedSettings(language: 'english'),
+      StorageKeys.recentSearches: ['Karrada'],
+    });
+    final app = await tester.pumpDarb(
+      dependencies: testDependencies(store: store),
+      location: AppRoutes.profile,
+    );
+    await tester.tapText('Save recent places');
+    expect(app.settings.keepsRecent, isFalse);
+
+    await tester.openSection('Map');
+    await tester.tapText('Where to?');
+    await tester.enterText(find.byType(TextField), 'Mansour');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(app.trip.destination, 'Mansour');
+    expect(app.recentSearches.items, ['Karrada']);
+
+    // The choice survives a restart.
+    expect(testDependencies(store: store).settings.keepsRecent, isFalse);
   });
 
   testWidgets('licences open and close', (tester) async {
@@ -122,7 +148,7 @@ void main() {
     await tester.ensureVisible(find.text('Open-source licences'));
     await tester.pumpAndSettle();
     // The chevron, not the label: the whole row has to respond.
-    await tester.tap(find.byIcon(Icons.chevron_right_sharp).last);
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded).last);
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
     await tester.pageBack();

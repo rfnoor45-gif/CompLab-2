@@ -41,6 +41,16 @@ void main() {
     );
   });
 
+  test('nothing in the app depends on the developer tools', () {
+    expect(
+      sources.entries
+          .where((e) => !e.key.startsWith('lib/dev/'))
+          .where((e) => RegExp("import '.*dev/").hasMatch(e.value))
+          .map((e) => e.key),
+      isEmpty,
+    );
+  });
+
   test('raw colours appear only in the palette', () {
     expect(
       sources.entries

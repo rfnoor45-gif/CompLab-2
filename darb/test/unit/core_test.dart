@@ -60,6 +60,12 @@ void main() {
     expect(cleanTypedText(' \t '), isEmpty);
   });
 
+  test('cleanTypedText limits length without splitting a letter', () {
+    // Each of these is one letter to a reader and several code units.
+    final cleaned = cleanTypedText('بِ' * 200);
+    expect(cleaned, 'بِ' * maxPlaceNameLength);
+  });
+
   group('resolveSystemLocale', () {
     test('takes the first supported language', () {
       expect(

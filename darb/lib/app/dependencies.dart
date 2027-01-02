@@ -15,10 +15,9 @@ class AppDependencies {
   AppDependencies({
     required this.config,
     required this.logger,
-    required KeyValueStore store,
+    required this._store,
     this.map = const PendingMapSurface(),
-  }) : settings = SettingsController(store: store, logger: logger),
-       recentSearches = RecentSearchesController(store: store, logger: logger);
+  });
 
   /// Throws an `AppException` when the app cannot start.
   static Future<AppDependencies> load(AppLogger logger) async =>
@@ -33,7 +32,16 @@ class AppDependencies {
 
   /// Phase 02 supplies the MapLibre surface here.
   final MapSurface map;
-  final SettingsController settings;
-  final RecentSearchesController recentSearches;
+  final KeyValueStore _store;
+
+  late final SettingsController settings = SettingsController(
+    store: _store,
+    logger: logger,
+  );
+  late final RecentSearchesController recentSearches = RecentSearchesController(
+    store: _store,
+    logger: logger,
+    isAllowed: () => settings.keepsRecent,
+  );
   final TripDraftController trip = TripDraftController();
 }

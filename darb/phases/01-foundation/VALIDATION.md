@@ -1,6 +1,7 @@
 # Phase 01 validation
 
-**Status: COMPLETED — AWAITING HUMAN APPROVAL**
+**PHASE 01 — DESIGN REWORK COMPLETED, AWAITING HUMAN APPROVAL**
+
 Toolchain: Flutter 3.50.4, Dart 3.14.4, Android SDK 36, on Linux.
 
 ## Results
@@ -8,18 +9,18 @@ Toolchain: Flutter 3.50.4, Dart 3.14.4, Android SDK 36, on Linux.
 | Check | Result |
 | --- | --- |
 | `flutter analyze` (strict casts, inference and raw types) | No issues |
-| `flutter test` | 72 passed, 0 failed |
+| `flutter test` | 93 passed, 0 failed |
 | Android debug build (arm64) | Built |
-| Android release build (arm64 and x64) | Built, 37.2 MB for both architectures together |
+| Android release build (arm64 and x64) | Built, 37.4 MB for both architectures together |
 | Release build on an Android 11 emulator | Launched; no crash |
 | iOS build | **Not run.** It needs a Mac with Xcode |
 | Physical phone | **Not run** |
 
-On the emulator, the production build was opened, moved between sections, switched
-to dark and to Arabic, force-stopped and reopened. Both settings were kept. After
-the redesign the new build was installed over the old one: it launched in Arabic as
-saved, changed section and reopened without a crash. The emulator ran without
-hardware acceleration, so it says nothing about speed.
+On the emulator, the redesigned production build was installed over the earlier one and
+kept its settings. A place was typed, became the destination, and was still among the
+recent places after the app was stopped and reopened. The emulator ran without hardware
+acceleration and showed no on-screen keyboard, so it says nothing about speed or about
+the layout above a keyboard.
 
 All screens were also reviewed by eye in a temporary browser build, in both
 languages and themes, in phone, landscape and tablet sizes.
@@ -48,11 +49,13 @@ languages and themes, in phone, landscape and tablet sizes.
 - **Project rules:** layer imports, raw colours, matching translations.
 - **Palette:** WCAG AA contrast for every text pair.
 - **Shell:** sections, kept state, back behaviour, rail, rotation, unknown
-  addresses, production without developer tools, and the right phase number on every
+  addresses, production without developer tools, and the right phase named on every
   unfinished screen.
 - **Start-up:** loading, failure, retry, wrong configuration, reduced motion.
-- **Layouts:** every screen in both languages at six window and text sizes, from
-  320 px wide to tablet and up to double text size, with very long names.
+- **Map controls:** expanding and restoring, appearance, location status.
+- **Layouts:** every screen in both languages with four data sets, from kind to worst
+  case, on ten device and text-size combinations at real pixel densities. Nothing
+  overflows and no word is cut.
 - **Accessibility:** touch-target size, spoken labels, and the contrast of every
   visible text against what is painted behind it, in both languages and themes.
 

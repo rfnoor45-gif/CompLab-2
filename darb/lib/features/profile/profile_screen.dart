@@ -2,16 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/localization/localization.dart';
 import '../../app/settings/settings_controller.dart';
+import '../../app/settings/theme_choice.dart';
+import '../../app/theme/darb_colors.dart';
 import '../../app/theme/darb_tokens.dart';
 import '../../core/config/app_config.dart';
 import '../../core/constants/app_info.dart';
 import '../../shared/widgets/darb_choice.dart';
+import '../../shared/widgets/darb_list.dart';
 import '../../shared/widgets/darb_mark.dart';
 import '../../shared/widgets/darb_message.dart';
-import '../../shared/widgets/darb_notice.dart';
 import '../../shared/widgets/darb_page.dart';
-import '../../shared/widgets/darb_row.dart';
 import '../../shared/widgets/darb_sheet.dart';
+import '../../shared/widgets/darb_surface.dart';
 import '../search/recent_searches_controller.dart';
 
 /// Account state and the settings kept on this device.
@@ -29,15 +31,6 @@ class ProfileScreen extends StatelessWidget {
   final RecentSearchesController recent;
   final VoidCallback onOpenGallery;
 
-  Future<void> _reportIfUnsaved(
-    BuildContext context,
-    Future<bool> saving,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.l10n.saveFailed;
-    if (!await saving) showDarbMessageOn(messenger, message);
-  }
-
   Future<void> _clearRecent(BuildContext context) async {
     final l10n = context.l10n;
     final confirmed = await confirmWithSheet(
@@ -47,7 +40,7 @@ class ProfileScreen extends StatelessWidget {
       confirmLabel: l10n.clearRecentConfirm,
     );
     if (confirmed && context.mounted) {
-      await _reportIfUnsaved(context, recent.clear());
+      await reportIfUnsaved(context, recent.clear());
     }
   }
 
@@ -60,59 +53,63 @@ class ProfileScreen extends StatelessWidget {
       return DarbPage(
         title: l10n.profileTitle,
         children: [
+          const _GuestCard(),
           DarbSection(
-            title: l10n.settingsTheme,
-            child: DarbChoice<ThemeMode>(
-              label: l10n.settingsTheme,
-              value: settings.themeMode,
-              options: {
-                ThemeMode.system: l10n.settingsSystem,
-                ThemeMode.light: l10n.settingsLight,
-                ThemeMode.dark: l10n.settingsDark,
-              },
-              onChanged: (mode) =>
-                  _reportIfUnsaved(context, settings.setThemeMode(mode)),
-            ),
-          ),
-          DarbSection(
-            title: l10n.settingsLanguage,
-            child: DarbChoice<LanguagePreference>(
-              label: l10n.settingsLanguage,
-              value: settings.language,
-              // Languages are named in themselves, so that anyone who lands in
-              // the wrong one can find the way back.
-              options: {
-                LanguagePreference.system: l10n.settingsSystem,
-                LanguagePreference.arabic: 'العربية',
-                LanguagePreference.english: 'English',
-              },
-              onChanged: (language) =>
-                  _reportIfUnsaved(context, settings.setLanguage(language)),
-            ),
-          ),
-          DarbSection(
-            title: l10n.profileAccount,
-            child: DarbNotice(
-              phase: 6,
-              title: l10n.profileAccountTitle,
-              body: l10n.profileAccountBody,
-            ),
-          ),
-          DarbSection(
-            title: l10n.settingsData,
-            child: DarbRowGroup(
+            title: l10n.settingsPreferences,
+            child: DarbGroup(
               children: [
+                _ChoiceRow(
+                  title: l10n.settingsLanguage,
+                  child: DarbChoice<LanguagePreference>(
+                    label: l10n.settingsLanguage,
+                    value: settings.language,
+                    // Languages are named in themselves, so that anyone who
+                    // lands in the wrong one can find the way back.
+                    options: {
+                      LanguagePreference.system: l10n.settingsSystem,
+                      LanguagePreference.arabic: 'العربية',
+                      LanguagePreference.english: 'English',
+                    },
+                    onChanged: (language) => reportIfUnsaved(
+                      context,
+                      settings.setLanguage(language),
+                    ),
+                  ),
+                ),
+                _ChoiceRow(
+                  title: l10n.settingsTheme,
+                  child: ThemeChoice(settings: settings),
+                ),
+              ],
+            ),
+          ),
+          DarbSection(
+            title: l10n.settingsPrivacy,
+            child: DarbGroup(
+              children: [
+                DarbSwitchRow(
+                  title: l10n.settingsKeepRecent,
+                  subtitle: l10n.settingsKeepRecentBody,
+                  value: settings.keepsRecent,
+                  onChanged: (value) =>
+                      reportIfUnsaved(context, settings.setKeepsRecent(value)),
+                ),
                 DarbRow(
                   title: l10n.settingsClearRecent,
                   subtitle: l10n.settingsRecentCount(recentCount),
                   onTap: recentCount == 0 ? null : () => _clearRecent(context),
+                  opensPage: recentCount > 0,
+                ),
+                DarbRow(
+                  title: l10n.privacyNoCollection,
+                  subtitle: l10n.privacyNoCollectionBody,
                 ),
               ],
             ),
           ),
           DarbSection(
             title: l10n.settingsAbout,
-            child: DarbRowGroup(
+            child: DarbGroup(
               children: [
                 DarbRow(title: l10n.aboutVersion, value: AppInfo.version),
                 if (config.showsDeveloperTools) ...[
@@ -146,5 +143,71 @@ class ProfileScreen extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return DarbSurface(
+      child: Padding(
+        padding: const EdgeInsets.all(DarbSpace.lg),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: CircleAvatar(
+                radius: 28,
+                backgroundColor: context.colors.field,
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 28,
+                  color: context.colors.inkMuted,
+                ),
+              ),
+            ),
+            const SizedBox(width: DarbSpace.lg),
+            Expanded(
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.profileGuest, style: text.titleLarge),
+                    Text(l10n.profileGuestBody, style: text.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A setting whose options are all shown below its name.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(DarbSpace.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The group says its own name to screen readers.
+        ExcludeSemantics(
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+        ),
+        const SizedBox(height: DarbSpace.sm),
+        child,
+      ],
+    ),
   );
 }

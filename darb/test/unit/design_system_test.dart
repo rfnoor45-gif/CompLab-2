@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:darb/app/theme/darb_colors.dart';
 import 'package:darb/app/theme/darb_theme.dart';
-import 'package:darb/shared/widgets/direction_sign_border.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,17 +16,42 @@ void main() {
     ('light', DarbColors.light),
   ]) {
     test('$name palette is legible (WCAG AA)', () {
-      for (final surface in [c.background, c.tint]) {
-        for (final ink in [c.ink, c.inkMuted]) {
-          expect(contrast(ink, surface), greaterThanOrEqualTo(4.5));
-        }
+      for (final surface in [
+        c.background,
+        c.surface,
+        c.field,
+        c.control,
+        c.mapCanvas,
+        c.mapZone,
+      ]) {
+        expect(contrast(c.ink, surface), greaterThanOrEqualTo(4.5));
+      }
+      for (final surface in [
+        c.background,
+        c.surface,
+        c.field,
+        c.mapCanvas,
+        c.mapZone,
+      ]) {
+        expect(contrast(c.inkMuted, surface), greaterThanOrEqualTo(4.5));
+      }
+      for (final tone in [
+        c.accentTone,
+        c.neutralTone,
+        c.trafficTone,
+        c.hazardTone,
+        c.closureTone,
+      ]) {
+        expect(contrast(tone.ink, tone.soft), greaterThanOrEqualTo(4.5));
       }
       expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
       // Inverted: selected options and messages.
       expect(contrast(c.background, c.ink), greaterThanOrEqualTo(4.5));
       // Graphics and control boundaries.
-      expect(contrast(c.outline, c.background), greaterThanOrEqualTo(3));
-      expect(contrast(c.accent, c.background), greaterThanOrEqualTo(3));
+      for (final surface in [c.background, c.surface]) {
+        expect(contrast(c.outline, surface), greaterThanOrEqualTo(3));
+        expect(contrast(c.accent, surface), greaterThanOrEqualTo(3));
+      }
     });
   }
 
@@ -49,18 +73,31 @@ void main() {
     }
   });
 
-  test('the direction sign points the way the reader reads', () {
-    const rect = Rect.fromLTWH(0, 0, 200, 50);
-    const border = DirectionSignBorder();
-    const leftCorner = Offset(1, 2);
-    const rightCorner = Offset(199, 2);
-
-    final ltr = border.getOuterPath(rect, textDirection: TextDirection.ltr);
-    expect(ltr.contains(leftCorner), isTrue);
-    expect(ltr.contains(rightCorner), isFalse);
-
-    final rtl = border.getOuterPath(rect, textDirection: TextDirection.rtl);
-    expect(rtl.contains(leftCorner), isFalse);
-    expect(rtl.contains(rightCorner), isTrue);
+  test('type uses three weights and one display size', () {
+    for (final language in ['ar', 'en']) {
+      final text = DarbTheme.build(
+        brightness: Brightness.light,
+        languageCode: language,
+      ).textTheme;
+      final styles = [
+        text.displayLarge!,
+        text.displayMedium!,
+        text.displaySmall!,
+        text.headlineLarge!,
+        text.headlineMedium!,
+        text.headlineSmall!,
+        text.titleLarge!,
+        text.titleMedium!,
+        text.titleSmall!,
+        text.bodyLarge!,
+        text.bodyMedium!,
+        text.bodySmall!,
+        text.labelLarge!,
+        text.labelMedium!,
+        text.labelSmall!,
+      ];
+      expect(styles.map((s) => s.fontWeight).toSet(), hasLength(3));
+      expect(styles.map((s) => s.fontSize!).reduce(math.max), 30);
+    }
   });
 }

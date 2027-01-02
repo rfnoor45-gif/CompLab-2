@@ -116,7 +116,7 @@ class _StartupError extends StatelessWidget {
               // A wrong build stays wrong: trying again would not help.
               if (error is! ConfigurationException) ...[
                 const SizedBox(height: DarbSpace.xl),
-                DarbButton.sign(label: l10n.retry, onPressed: onRetry),
+                DarbButton.primary(label: l10n.retry, onPressed: onRetry),
               ],
             ],
           ),

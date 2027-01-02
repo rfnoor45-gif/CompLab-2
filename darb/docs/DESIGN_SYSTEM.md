@@ -1,118 +1,154 @@
 # Design system
 
-See it live in any non-production build: Profile → About → Design system.
+See it live in any build that isn't production: Profile → About DARB → Design
+system.
 
 ## Direction
 
-DARB is a **Swiss** typographic poster, set in Arabic and read from the right. A
-white sheet, one grotesque, one red, rules instead of boxes, and everything hung
-from the starting margin. Nothing is centred, rounded, shaded or tinted for effect.
+DARB is a quiet instrument around a map. The map fills the screen; everything else
+floats over it on soft, rounded surfaces and steps aside when asked. Charcoal at
+night, warm paper by day, and one red.
 
-Keep to that one direction. Cards, soft corners, gradients, a second accent or a
-decorative typeface would each undo it.
+What is DARB's own:
 
-Three things are DARB's own:
+**The route sign.** A ring where you start, dots for a road that isn't known yet, and
+a red square where you arrive. It is the same sign in the trip panel and on the trip
+screen, and Phase 04 can draw it on the map.
 
-**The folio.** A screen that isn't finished carries the number of the phase that
-will build it, set as large as the space allows: 02 on the map, 04 on the trip. The
-number is information, not ornament, and it leaves the screen when that phase lands.
-The words beside it name the same phase, and a test compares the two.
+**The mark.** The letter د as a road that turns, its last stretch in red: the same red
+end as the route sign. It is a letter, so it never mirrors.
 
-**The direction sign.** The primary action is shaped like a road sign, pointed at
-the end the reader is heading for: left in Arabic, right in English. One per screen.
-
-**The bend.** The mark is the letter د drawn as a road that turns, with its last
-stretch in red. It is the app icon, the launch screen and the loading animation. It
-is a letter, so it never mirrors.
+**The coordinate canvas.** Before there is map data, the workspace shows what is
+already true: meridians, parallels and distances around Baghdad, drawn to scale. No
+roads, no rivers, no places.
 
 ## Colour
 
-Red means *the way*: the primary action, the current section, the destination. It is
-a fill, never text and never decoration.
+Red means *the way*: the one primary action, the current section, the destination. It
+is never a large surface.
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#FFFFFF` | `#0E0F10` | The sheet |
-| `tint` | `#F7F7F8` | `#212425` | The one quiet fill: disabled actions |
-| `line` | `#D9DBDD` | `#2E3234` | Hairlines |
-| `outline` | `#74787B` | `#747B7F` | Resting input line, disabled icons (3:1) |
-| `ink` | `#121415` | `#F2F3F3` | Text, section rules, control borders |
-| `inkMuted` | `#55595C` | `#A6ACAF` | Secondary text |
-| `accent` | `#E4002B` | `#E4002B` | Red |
-| `onAccent` | `#FFFFFF` | `#FFFFFF` | Text on red |
+| `background` | `#F6F4F1` | `#14161A` | Behind everything |
+| `surface` | `#FFFFFF` | `#1C1F24` | Cards, bars, panels, sheets |
+| `field` | `#F1EEEA` | `#272B31` | What can be filled in or chosen from, notices |
+| `control` | `#FFFFFF` | `#3B4048` | The chosen segment |
+| `line` | `#E7E3DD` | `#2C3037` | Separators |
+| `outline` | `#857F77` | `#7D848D` | Control boundaries (3:1) |
+| `ink` | `#1D1B19` | `#F1EFEC` | Main text |
+| `inkMuted` | `#5F5A54` | `#A9ADB3` | Secondary text |
+| `accent` | `#D02B2E` | `#D02B2E` | Red under white |
+| `mapCanvas`, `mapZone`, `mapLine` | | | The coordinate canvas |
 
-Dark is the same sheet printed in negative, for driving at night. Text meets WCAG
-AA: one test checks the palette, another every visible text on every screen.
-Selected options invert (`background` on `ink`) instead of turning red.
+A **tone** is a soft fill with the colour that stays legible on it. Report categories
+use them: traffic is amber, accident red, hazard yellow, closure slate. Each also has
+its own icon and words, so colour never carries the meaning alone.
+
+There is no pure black on white or white on black. Dark surfaces rise by getting
+lighter. All text meets WCAG AA: one test checks the palette, another every visible
+text against what is painted behind it.
 
 ## Type
 
-One family, two weights: IBM Plex Sans Arabic, regular and bold. Hierarchy comes
-from size and position. It is a grotesque drawn for Arabic and Latin together, so
-mixed text keeps one voice. IBM Plex Sans Condensed Bold is used for the folio and
-nothing else.
+| Face | Sets |
+| --- | --- |
+| Vazirmatn | Arabic |
+| Figtree | Latin, and all numerals |
+
+The engine picks per letter, so a street name or a number looks the same in both
+languages. Three weights: 400 to read, 600 to act on or find, 700 for titles.
 
 | Style | Size | Use |
 | --- | --- | --- |
-| `displaySmall` | 52 | Page title |
-| `headlineMedium` | 28 | The question on the map, map message |
-| `headlineSmall` | 24 | Sheet and search titles |
-| `titleLarge` | 20 | Names of places, text input |
-| `labelLarge` | 17 | Buttons |
-| `titleSmall` | 15 | Section and row titles |
-| `bodyMedium` | 15 | Text |
-| `bodySmall`, `labelMedium` | 13 | Row details, navigation |
+| `displaySmall` | 30 / 700 | Page title. Nothing is larger |
+| `headlineSmall` | 22 / 700 | Sheet title |
+| `titleLarge` | 18 / 600 | Section title |
+| `titleMedium` | 16 / 600 | Names of places, input |
+| `titleSmall` | 15 / 600 | Row title |
+| `bodyLarge` | 16 / 400 | Hints, empty fields |
+| `bodyMedium` | 14 / 400 | Text |
+| `bodySmall` | 13 / 400 | Row details |
+| `labelLarge` | 16 / 600 | Buttons |
+| `labelSmall` | 12 / 600 | Navigation, field labels |
 
-Arabic is never letter-spaced, because spacing breaks its joined letters, and it
-gets more line height than English. The theme is therefore built for one language at
-a time. Titles and the map question grow less than other text when the person asks
-for larger text, because they start several times larger.
+Arabic gets more line height and is never letter-spaced, because spacing breaks its
+joined letters. The theme is therefore built for one language at a time.
 
-## Structure
+## Tokens
 
-- **Margin:** 16. Titles, rules, rows, icons and controls all start on it.
-- **Rules:** a 2 px ink rule opens a section. A 1 px line separates rows.
-- **Grid:** four columns. The map shows them, and the navigation bar stands on the
-  same four.
-- **Corners:** square.
-- **Spacing:** 4, 8, 12, 16, 24, 32, 48.
-- **Touch targets:** 52.
-- **Motion:** 140 ms and 240 ms with one curve. Zero when the system asks for
-  reduced motion. No ripple shaders, for the sake of mid-range GPUs.
+All in `lib/app/theme/darb_tokens.dart`.
 
-Below 720 px wide, sections are in a bar at the bottom. From 720 px they move to a
-rail on the starting side, and the map gets a side panel. From 600 px of page width,
-a section sets its title beside its content: one third to two thirds. Pages stop at
-880 px and leave the far side empty.
+| Token | Values |
+| --- | --- |
+| `DarbSpace` | 4, 8, 12, 16, 24, 32. Page margin 16 |
+| `DarbRadius` | 10 segments and tiles, 14 buttons and fields, 20 cards, 28 sheets |
+| `DarbElevation` | `flat` on the page, `floating` over the map, `overlay` over everything |
+| `DarbSize` | Touch 52, compact 48. Icons 20 and 24, icon tile 40 |
+| `DarbMotion` | 140 ms for feedback, 260 ms for what travels, one curve |
 
-A red segment travels along the edge of the navigation to the current section, like a
-position on a route.
+Something inside a rounded surface takes the next smaller radius.
+
+## Motion
+
+- Buttons give way slightly under a finger (to 97 %).
+- Sections fade and rise a few pixels. Search rises from the screen it belongs to.
+- The navigation mark and the chosen segment slide.
+- Swapping turns the control half a turn.
+- Search and panel slide off when the map is expanded.
+- Theme changes blend.
+
+Everything animates opacity or position only, except the trip panel's height. All of
+it is off when the system asks for reduced motion.
+
+## Layout
+
+| Width | Layout |
+| --- | --- |
+| Below 720 px | Navigation bar below. On the map, the trip panel is docked to it |
+| From 720 px | Navigation rail at the start. Search and trip float in a side panel |
+
+Text pages stop at 640 px. From 1.4 times the normal text size, things that stood side
+by side stack: options, report categories, a button beside text, the two stops of a
+trip. No word of DARB's own text is ever cut in the middle, and a test checks it.
 
 ## Components
 
-All in `lib/shared/widgets/`.
+All in `lib/shared/widgets/` unless noted.
 
 | Component | Use |
 | --- | --- |
-| `DarbFolio` | Phase number on unfinished parts |
-| `DarbNotice` | Folio with words: what isn't ready and what will come |
-| `DarbButton.sign` | The one primary action |
-| `DarbButton.outlined`, `.quiet` | Secondary and tertiary actions |
-| `DarbIconButton` | Icon-only action; needs a spoken label. At a margin, align its icon to that margin |
-| `DarbPage`, `DarbSection` | Scrolling page with a title; part of a page under a rule |
-| `DarbRowGroup`, `DarbRow` | Ruled rows; one row, with an optional second column |
-| `DarbTextField` | Text input on a line, with a clear button |
+| `DarbButton.primary` | The one red action on a screen |
+| `DarbButton.secondary`, `.quiet` | Other actions. All three can be `compact` |
+| `DarbIconButton`, `DarbMapControls` | Icon actions; joined controls over the map |
+| `DarbSurface`, `DarbPressable` | The rounded surface; press feedback |
+| `DarbIconTile` | Icon on a tone |
+| `DarbGroup`, `DarbRow`, `DarbSwitchRow` | Card of rows; row; on/off row |
 | `DarbChoice` | Two to four visible options |
-| `showDarbSheet`, `confirmWithSheet` | Sheets; confirmation of what can't be undone |
-| `showDarbMessageOn` | Short message after an action |
-| `DarbMark`, `DarbLoading` | Mark; loading state |
+| `DarbTextField` | Text input with a clear button and a length limit |
+| `DarbName` | Text a person typed, laid out in its own direction |
+| `RouteLine` | The route sign |
+| `DarbNotice` | What isn't available yet, and when it arrives |
+| `DarbEmptyState` | Where content will be |
+| `DarbLoading` | Loading state |
+| `showDarbSheet`, `confirmWithSheet` | Bottom sheets; asking before what can't be undone |
+| `reportIfUnsaved` | A message when something could not be saved |
+| `DarbPage`, `DarbSection` | Page with a title; part of a page |
+| `DarbNavigation` (`lib/app/shell/`) | Bar and rail |
 
-Icons are Material's *sharp* set. Only the icons used are shipped. Use one where it
-tells things apart, not in front of every row.
+Icons are Material's *rounded* set. Outlined where there is a filled version for the
+active state, filled elsewhere. Only the icons used are shipped.
 
 ## Words
 
-Standard names for standard actions. Say what happened and what to do next. Every
-word and number on screen is real: no sample places, no invented figures, no labels
-that only fill space. Arabic is written as Arabic, not translated word for word from
-English.
+Arabic is the first language and is written as Arabic, not translated word for word.
+Use standard names for standard actions. Say what happened and what to do next. Every
+word and number on screen is true: no sample places, no invented figures.
+
+## Testing a change
+
+```sh
+flutter run -t lib/dev/break_ui.dart
+```
+
+runs the whole app with a switch between kind data, the worst realistic data, none and
+exactly one. Look at the worst case first.
